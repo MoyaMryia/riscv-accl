@@ -66,12 +66,47 @@ class FrozenTests(unittest.TestCase):
         result = check_docs.check_frozen(None, False)
         self.assertEqual(result['changed_paths'], ['spacemit/reports/raw/batch-1/result.json'])
 
+    def test_worktree_mode_sees_staged_changes(self):
+        """CI 走工作区模式：已暂存的修改必须仍然失败。"""
+        self.file.write_text('{"value": 4}\n', encoding='utf-8')
+        self.git('add', '-A')
+        result = check_docs.check_frozen(None, False)
+        self.assertEqual(result['changed_paths'], ['spacemit/reports/raw/batch-1/result.json'])
+        self.assertEqual(result['additions'], [])
+
+    def test_worktree_mode_sees_staged_deletion(self):
+        self.file.unlink()
+        self.git('add', '-A')
+        result = check_docs.check_frozen(None, False)
+        self.assertEqual(result['changed_paths'], ['spacemit/reports/raw/batch-1/result.json'])
+
     def test_manifest_still_catches_rewritten_evidence(self):
         manifest = self.repo / 'before.json'
         manifest.write_text(json.dumps({'files': {'spacemit/reports/raw/batch-1/result.json': '0' * 64}}),
             encoding='utf-8')
         result = check_docs.check_frozen(manifest, False)
         self.assertEqual(result['changed_or_missing'], ['spacemit/reports/raw/batch-1/result.json'])
+
+
+class GateTests(unittest.TestCase):
+    """门禁必须由冻结检查的失败驱动。"""
+
+    BASE = dict(new=[], fixed=[], grown=[], stale=[], guides=[],
+        topics=dict(missing=[], duplicated=[], unknown=[]),
+        required=dict(absent=[], lab_readme_tracked=True))
+
+    def gate(self, frozen):
+        return check_docs.blocked(self.BASE['new'], self.BASE['fixed'], self.BASE['grown'],
+            self.BASE['topics'], self.BASE['stale'], frozen, self.BASE['required'], self.BASE['guides'])
+
+    def test_clean_state_passes(self):
+        self.assertFalse(self.gate(dict(changed_paths=[], additions=['a'], addition_count=1)))
+
+    def test_changed_evidence_blocks_the_gate(self):
+        self.assertTrue(self.gate(dict(changed_paths=['spacemit/reports/raw/x/result.json'])))
+
+    def test_manifest_mismatch_blocks_the_gate(self):
+        self.assertTrue(self.gate(dict(changed_paths=[], changed_or_missing=['spacemit/reports/raw/x/result.json'])))
 
 
 if __name__ == '__main__':

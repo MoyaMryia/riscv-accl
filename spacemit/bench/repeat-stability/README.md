@@ -26,7 +26,16 @@ python3 -m unittest test_repeat -v
 
 ## 板端启动
 
-板端批次目录包含 `PROTOCOL.md`、`run.sh`、`with-lock.sh` 与本目录 `tools/` 的副本。
+板端批次目录需要下列文件，可由本目录与协议页生成：
+
+```sh
+d=~/Projects/riscv-accl-bench-2026-09-27/k1-stability-20261105-r1
+mkdir -p "$d" && cp -a spacemit/bench/repeat-stability/tools "$d"/
+cp spacemit/experiments/2026-11-05-repeat-stability.md "$d"/PROTOCOL.md
+```
+
+`repeat.py` 核对 `tools/` 的每个文件与 `PROTOCOL.md` 的散列，因此板端副本必须与启动时一致。
+每个批次把执行时的 `tools/` 副本存入原始记录，报告引用该副本。
 启动命令必须在 tmux 内执行，脚本持有项目共用锁。
 
 ```sh

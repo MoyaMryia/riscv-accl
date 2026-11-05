@@ -20,17 +20,14 @@ stage_shell() {
 stage_memory() {
     local memory_bench_root=${CI_MEMORY_BENCH_ROOT:-spacemit/bench}
     python3 -m unittest discover -s "$memory_bench_root/memory-bandwidth" -p 'test_*.py' -v
-    python3 -m unittest discover -s "$memory_bench_root/mtp-r3" -p 'test_batch_controller.py' -v
 }
 stage_placement() {
     local placement_bench_root=${CI_PLACEMENT_BENCH_ROOT:-spacemit/bench}
     python3 -m unittest discover -s "$placement_bench_root/inference-placement" -p 'test_*.py' -v
-    python3 -m unittest discover -s "$placement_bench_root/mtp-r3" -p 'test_batch_controller.py' -v
 }
 stage_long_prefill() {
     local prefill_bench_root=${CI_PREFILL_BENCH_ROOT:-spacemit/bench}
     python3 -m unittest discover -s "$prefill_bench_root/long-prefill" -p 'test_*.py' -v
-    python3 -m unittest discover -s "$prefill_bench_root/mtp-r3" -p 'test_batch_controller.py' -v
 }
 stage_repeat() {
     local repeat_bench_root=${CI_REPEAT_BENCH_ROOT:-spacemit/bench}

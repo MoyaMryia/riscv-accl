@@ -252,13 +252,21 @@ def frozen_paths(*args):
 
 def check_frozen(before, staged):
     trees = list(FROZEN_TREES)
+    added, changed = set(), []
     if staged:
         added = set(frozen_paths('diff', '--cached', '--name-only', '--diff-filter=A', '--', *trees))
         changed = [name for name in frozen_paths('diff', '--cached', '--name-only', '--', *trees)
                    if name not in added]
     else:
-        added = set(frozen_paths('ls-files', '--others', '--exclude-standard', '--', *trees))
-        changed = frozen_paths('diff', '--name-only', '--', *trees)
+        # 工作区模式必须同时看见未暂存与已暂存的改动与删除。
+        for line in frozen_paths('status', '--porcelain', '--', *trees):
+            state, name = line[:2], line[3:]
+            if state == '??':
+                added.add(name)
+            elif ' -> ' in name:
+                changed.extend(name.split(' -> '))
+            else:
+                changed.append(name)
     result = {'mode': 'staged' if staged else 'worktree',
               'changed_paths': changed, 'changed_count': len(changed),
               'additions': sorted(added), 'addition_count': len(added),
@@ -305,6 +313,14 @@ def dump_baseline(entries):
                                    ensure_ascii=False, indent=1) + '\n')
 
 
+def blocked(new, fixed, grown, topics, stale, frozen, required, guides):
+    """批次门禁。任一失败原因成立时返回 True。"""
+    return bool(new or fixed or grown or topics['missing'] or topics['duplicated']
+                or topics['unknown'] or stale or frozen['changed_paths']
+                or frozen.get('changed_or_missing') or required['absent']
+                or not required['lab_readme_tracked'] or guides)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--before', help='整理前的原始记录哈希清单')
@@ -337,10 +353,7 @@ def main(argv=None):
         print(f'已删除 {len(fixed)} 条失效链接基线')
         return 0
 
-    failed = bool(new or fixed or grown or topics['missing'] or topics['duplicated']
-                  or topics['unknown'] or stale or frozen['changed_paths']
-                  or frozen.get('changed_or_missing') or required['absent']
-                  or not required['lab_readme_tracked'] or guides)
+    failed = blocked(new, fixed, grown, topics, stale, frozen, required, guides)
     summary = {'links': {'documents': documents, 'local_links': checked,
                          'baseline_entries': len(baseline), 'new_errors': len(new),
                          'fixed_errors': len(fixed)},
@@ -367,6 +380,8 @@ def main(argv=None):
         print(f"grown: {item[0]} | {item[1]} | 基线新增，禁止扩大", file=sys.stderr)
     for item in stale:
         print(f"stale: {item['file']} | {item['token']}", file=sys.stderr)
+    if frozen['additions']:
+        print(f"frozen: {frozen['addition_count']} 条新增原始记录", file=sys.stderr)
     for name in frozen['changed_paths']:
         print(f"frozen: {name}", file=sys.stderr)
     for name in required['absent']:

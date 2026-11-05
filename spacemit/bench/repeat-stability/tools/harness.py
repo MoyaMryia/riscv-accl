@@ -1,7 +1,8 @@
 """重复批次用的最小工具集。
 
-本文件的 sha、digest、require、environment、stream 与 2026-10-16 容量批次的
-tools/experiment.py 逐字一致。lifecycle 直接复用该批次的 tools/lifecycle.py。
+sha、digest、require、environment、stream 复制自 2026-10-16 容量批次的
+tools/experiment.py。lifecycle 直接复用该批次的 tools/lifecycle.py。
+test_repeat.py 逐函数核对这些副本与该批次源文件一致。
 只复制本批次使用的函数，不复制含内部错误记录的批次控制器。
 """
 import hashlib

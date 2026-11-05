@@ -1,8 +1,9 @@
 """在 K1 板端重复执行最终臂的固定长输入请求，补足每形状 3 次重复。
 
-控制器复用已核验的 long-context 工具（tools/experiment.py、tools/lifecycle.py）。
+控制器复用已核验的 long-context 工具（tools/harness.py、tools/lifecycle.py）。
 本脚本只运行最终臂，不启动起点臂。
-失败只终止本次请求，保留证据，并继续其他不同请求。
+请求级失败只终止本次请求，保留证据，并继续其他不同请求。
+内部错误与磁盘写入失败会停止批次。
 """
 import argparse
 import json
@@ -14,14 +15,16 @@ import subprocess
 import threading
 import time
 import traceback
+import urllib.error
 import urllib.request
 
 import harness as common
 
 GIB_KIB = 1024 * 1024
-# 能处理的请求失败：功能错误、断言失败、超时、进程与网络错误。
-# 其他异常属于控制器内部错误，必须停在它发生的范围。
-REQUEST_ERRORS = (RuntimeError, ValueError, TimeoutError, OSError)
+# 能处理的请求级失败：功能错误、断言失败、超时、连接错误与服务器输出无法解析。
+# 其他异常（含磁盘写入失败）属于环境或控制器内部错误，必须停止批次。
+REQUEST_ERRORS = (RuntimeError, ValueError, TimeoutError, ConnectionError,
+                  urllib.error.URLError, json.JSONDecodeError)
 FINAL_SERVER_SHA256 = 'f254f174919c0a97ef34366f116705f6d22574cab4c2bfc39928c0d315b5bfbd'
 OUTPUT_TOKENS = 65
 
@@ -40,12 +43,11 @@ PLAN = [
     dict(model='4B', input_tokens=32768, repeat=2),
 ]
 
-LIMITS = {
-    1024: dict(context=12288, timeout_s=1800),
+LIMITS = {1024: dict(context=12288, timeout_s=1800),
     8192: dict(context=12288, timeout_s=4 * 3600),
     16384: dict(context=20480, timeout_s=8 * 3600),
-    32768: dict(context=36864, timeout_s=24 * 3600),
-}
+    32768: dict(context=36864, timeout_s=24 * 3600)}
+CAPACITY = {length: limits['context'] for length, limits in LIMITS.items()}
 
 # 冒烟计划：单独目录执行，不计入正式矩阵。
 PLAN_SMOKE = [
@@ -69,6 +71,17 @@ def mem_available():
 
 def label_for(job):
     return f"{job['model']}-p{job['input_tokens']}-r{job['repeat']}"
+
+
+def recorded(folder):
+    """核对已存在记录的收据并返回结果。没有收据或结果时返回 None。"""
+    receipts = folder / 'receipts.json'
+    result = folder / 'result.json'
+    if not receipts.exists() or not result.exists():
+        return None
+    for name, value in json.loads(receipts.read_text()).items():
+        common.require(common.sha(folder / name) == value, 'existing receipt differs: ' + name)
+    return json.loads(result.read_text())
 
 
 def effective(text, context):
@@ -96,18 +109,20 @@ class Batch:
 
     def run(self, handler):
         self.root.mkdir(parents=True, exist_ok=True)
-        self.summary.setdefault('skipped', [])
+        self.summary.update(skipped=[], unattempted=[])
         try:
+            labels = [label_for(job) for job in self.plan]
+            common.require(len(labels) == len(set(labels)), 'plan has duplicate labels')
             for job in self.plan:
                 label = label_for(job)
                 folder = self.root / label
                 self.phase(label)
-                prior = folder / 'result.json'
-                if prior.exists():
-                    status = json.loads(prior.read_text()).get('status')
-                    self.summary['completed'].append(label)
-                    self.summary['last_status'] = status
-                    if status == 'pass':
+                prior = recorded(folder)
+                if prior is not None:
+                    if label not in self.summary['completed']:
+                        self.summary['completed'].append(label)
+                    self.summary['last_status'] = prior.get('status')
+                    if prior.get('status') == 'pass':
                         self.summary['skipped'].append(label)
                         save(self.root / 'summary.json', self.summary)
                         continue
@@ -122,16 +137,23 @@ class Batch:
                     status = 'failed'
                     folder.mkdir(parents=True, exist_ok=True)
                     (folder / 'traceback.txt').write_text(traceback.format_exc())
-                    record = json.loads(prior.read_text()) if prior.exists() else dict(job)
+                    record = json.loads((folder / 'result.json').read_text()) \
+                        if (folder / 'result.json').exists() else dict(job)
                     record.update(status='failed', error=f'{type(exc).__name__}: {exc}')
-                    save(prior, record)
+                    save(folder / 'result.json', record)
                     print(json.dumps(dict(label=label, status=status, error=str(exc))), flush=True)
                     self.summary['failed'].append(label)
-                save(folder / 'receipts.json', {p.name: common.sha(p) for p in sorted(folder.iterdir()) if p.is_file()})
-                self.summary['completed'].append(label)
+                save(folder / 'receipts.json', {p.name: common.sha(p)
+                    for p in sorted(folder.iterdir()) if p.is_file() and p.name != 'receipts.json'})
+                if label not in self.summary['completed']:
+                    self.summary['completed'].append(label)
                 self.summary['last_status'] = status
                 save(self.root / 'summary.json', self.summary)
-            self.summary['status'] = 'pass' if not self.summary['failed'] else 'complete-with-failures'
+            self.summary['unattempted'] = [label_for(job) for job in self.plan
+                if label_for(job) not in self.summary['completed']]
+            self.summary['status'] = 'pass' if not self.summary['failed'] \
+                and len(self.summary['completed']) == self.summary['planned'] \
+                and not self.summary['unattempted'] else 'complete-with-failures'
         except Exception as exc:
             self.summary.update(status='failed', error=f'{type(exc).__name__}: {exc}')
             traceback.print_exc()
@@ -231,27 +253,36 @@ class Run:
                 loaded_at = time.monotonic()
 
                 def sample():
-                    while not stopped.wait(1):
-                        if proc.poll() is not None:
-                            break
-                        rss = common.life.vmrss_kib(proc.pid)
-                        available = mem_available()
-                        row = dict(elapsed_s=time.monotonic() - loaded_at, rss_kib=rss,
-                            mem_available_kib=available)
-                        samples.append(row)
-                        reason = None
-                        if available < GIB_KIB:
-                            reason = 'available memory below 1 GiB'
-                        elif rss is not None and rss > 12 * GIB_KIB:
-                            reason = 'server RSS above 12 GiB'
-                        elif control['deadline'] and time.monotonic() > control['deadline']:
-                            reason = 'request wall-time limit'
-                        if reason:
-                            control['violation'] = reason
+                    try:
+                        while not stopped.wait(1):
+                            if proc.poll() is not None:
+                                break
+                            rss = common.life.vmrss_kib(proc.pid)
+                            available = mem_available()
+                            row = dict(elapsed_s=time.monotonic() - loaded_at, rss_kib=rss,
+                                mem_available_kib=available)
+                            samples.append(row)
+                            reason = None
+                            if available < GIB_KIB:
+                                reason = 'available memory below 1 GiB'
+                            elif rss is None:
+                                reason = 'server RSS is unavailable'
+                            elif rss > 12 * GIB_KIB:
+                                reason = 'server RSS above 12 GiB'
+                            elif control['deadline'] and time.monotonic() > control['deadline']:
+                                reason = 'request wall-time limit'
+                            if reason:
+                                control['violation'] = reason
+                                proc.terminate()
+                                break
+                            if len(samples) % 30 == 0:
+                                save(self.root / 'progress.json', dict(label=label, pid=proc.pid, **row))
+                    except REQUEST_ERRORS as exc:
+                        # 监控停止后，内存守护失效。终止本次请求，并记录原因。
+                        control['violation'] = f'monitor failure: {type(exc).__name__}: {exc}'
+                        if proc.poll() is None:
                             proc.terminate()
-                            break
-                        if len(samples) % 30 == 0:
-                            save(self.root / 'progress.json', dict(label=label, pid=proc.pid, **row))
+                        raise
 
                 monitor = threading.Thread(target=sample, daemon=True)
                 monitor.start()
@@ -263,8 +294,6 @@ class Run:
                     and props['total_slots'] == 1, 'actual capacity or slots differ')
                 common.require(props['default_generation_settings']['params']['speculative.types'] == 'none',
                     'draft decode enabled')
-                if length == 8192:
-                    common.require(parameters['context'] == 12288, 'ordinary default capacity differs')
                 save(folder / 'effective-defaults.json', effective((folder / 'server.log').read_text(),
                     parameters['context']))
                 if model not in self.prompts:
@@ -290,6 +319,7 @@ class Run:
                 common.require(measured['token_ids'] == [forced] * OUTPUT_TOKENS, 'decode history differs')
                 common.require(measured['stop_type'] == 'limit' and measured['error'] is None,
                     'request does not complete')
+                common.require(control['violation'] is None, 'memory guard detected: ' + str(control['violation']))
                 result.update(measured, prompt_sha256=common.digest(prompt), status='pass')
         finally:
             stopped.set()
@@ -322,11 +352,11 @@ class Run:
                 == self.pins['build']['binaries'], 'binary identity changes')
             common.require({p.name: common.sha(p) for p in sorted(Path(__file__).parent.iterdir()) if p.is_file()}
                 == self.pins['tools'], 'controller changes')
-        except REQUEST_ERRORS as exc:
+        except Exception as exc:
             self.batch.summary.update(status='failed', error=f'{type(exc).__name__}: {exc}')
             save(self.root / 'summary.json', self.batch.summary)
             traceback.print_exc()
-            return 1
+            raise
         return status
 
 
