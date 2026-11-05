@@ -3,6 +3,7 @@
 本目录提供交付元数据、启动脚本与成果包的组装模板。
 六项材料与组装要求见[交付计划](SUBMISSION-PLAN.md)。
 `submission/` 保存成果包的[顶层说明模板](submission/README.md)与独立部署说明。
+[提交页上传指南](submission/PORTAL-UPLOAD.md)把提交页的四个上传槽位对应到本包文件，[打包脚本](pack-portal.sh)按该对应关系生成压缩包。
 [组装脚本](stage-submission.py)把这些模板复制到成果包。
 本机根目录的 `final-release/` 保存完整成果包，但 Git 不分发该目录。
 成果包内的 `SUBMISSION-CHECKLIST.md` 记录六项内容及验收限制。

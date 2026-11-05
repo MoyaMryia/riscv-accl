@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# 按赛题提交页的要求生成上传压缩包，每个槽位一个压缩包。
+# 大小上限由 max_bytes 定义。槽位内容见 submission/PORTAL-UPLOAD.md。
+set -euo pipefail
+export LC_ALL=C
+
+script=$(readlink -f "${BASH_SOURCE[0]}")
+cd "$(dirname "$script")/../.."
+repo=$PWD
+package=$repo/final-release
+output=${1:?用法：spacemit/final-release/pack-portal.sh <相对仓库根的新输出目录>}
+max_bytes=$((500 * 1000 * 1000))
+# 目录时间取包级清单的时间，重复运行生成相同字节。
+stamp=$(stat -c %Y "$package/SHA256SUMS")
+
+output=$(realpath -m -- "$output")
+case $output in
+    "$repo"/*) ;;
+    *) echo "输出目录必须在仓库内：$output" >&2; exit 1 ;;
+esac
+if [ -e "$output" ]; then
+    echo "输出目录已存在，禁止覆盖：$output" >&2
+    exit 1
+fi
+staging=$output/staging
+mkdir -p "$staging"
+
+cleanup() {
+    local status=$?
+    if [ "$status" -ne 0 ]; then
+        rm -rf "$output"
+        echo "已删除输出目录：$output" >&2
+    fi
+    exit "$status"
+}
+trap cleanup EXIT
+
+# 相关证明材料：可运行代码、一键部署脚本、转换与量化脚本。
+stage_code() {
+    local dir=$1
+    mkdir -p "$dir"
+    cp -a "$package"/runtime "$package"/converter-source "$package"/model-materials \
+        "$package"/tools "$package"/deploy.sh "$package"/deploy.py \
+        "$package"/README.md "$package"/SUBMISSION-CHECKLIST.md "$dir"/
+}
+
+# 技术文档：部署、模型转换、设计、依赖说明及中英文报告。
+stage_docs() {
+    local dir=$1
+    mkdir -p "$dir"
+    cp -a "$package"/docs "$package"/reports "$package"/Requirements.md "$dir"/
+}
+
+# 其他材料附件：清单、核验收据与补充归档。
+# 原 r3 归档由 original-r3-archive-receipt.json 记录身份，不进入上传包。
+stage_evidence() {
+    local dir=$1
+    mkdir -p "$dir"
+    cp -a "$package"/manifest.json "$dir"/
+    tar cf - -C "$package" --exclude 'evidence/k1-final-20261013-r3.tar.gz' evidence |
+        tar xf - -C "$dir"
+}
+
+seal() {
+    local name=$1 dir=$2 bytes
+    find "$dir" -name '__pycache__' -type d -prune -exec rm -rf {} +
+    (
+        cd "$dir"
+        find . -type f ! -path './SHA256SUMS' -printf '%P\0' |
+            sort -z | xargs -0 sha256sum > SHA256SUMS
+        find . -mindepth 1 -type l -printf '%P -> %l\n' | sort > SYMLINKS
+    )
+    # 清单写入会改动目录时间，最后统一目录与清单的时间。
+    find "$dir" -type d -exec touch -h -d "@$stamp" {} +
+    touch -h -d "@$stamp" "$dir/SHA256SUMS" "$dir/SYMLINKS"
+    # 包级清单在本脚本运行前生成，用作独立参照。
+    (cd "$dir" && sha256sum -c --quiet --ignore-missing "$package/SHA256SUMS")
+    (
+        cd "$dir"
+        find . -type f ! -path './SHA256SUMS' ! -path './SYMLINKS' -printf '%P\n' |
+            sort
+    ) > "$output/packed-files.txt"
+    awk '{print $2}' "$package/SHA256SUMS" | sort > "$output/package-files.txt"
+    comm -23 "$output/packed-files.txt" "$output/package-files.txt" > "$output/uncovered.txt"
+    uncovered=$(wc -l < "$output/uncovered.txt")
+    rm -f "$output/packed-files.txt" "$output/package-files.txt" "$output/uncovered.txt"
+    # -X 去掉额外属性，-y 保存符号链接，-D 不写目录项，条目顺序固定。
+    (
+        cd "$dir"
+        find . -mindepth 1 \( -type f -o -type l \) -printf "$name/%P\n" | sort
+    ) > "$output/entries.txt"
+    (cd "$staging" && zip -X -y -D -q "$output/$name.zip" -@ < "$output/entries.txt")
+    rm -f "$output/entries.txt"
+    bytes=$(stat -c %s "$output/$name.zip")
+    printf '%-24s %12s 字节  上限 %s 字节  %6s 个文件  清单外 %s\n' \
+        "$name.zip" "$bytes" "$max_bytes" "$(wc -l <"$dir/SHA256SUMS")" "$uncovered"
+    if [ "$bytes" -gt "$max_bytes" ]; then
+        echo "压缩包超过上限：$name.zip 为 $bytes 字节。" >&2
+        exit 1
+    fi
+}
+
+stage_code "$staging/code-and-scripts"
+stage_docs "$staging/technical-docs"
+stage_evidence "$staging/evidence"
+seal code-and-scripts "$staging/code-and-scripts"
+seal technical-docs "$staging/technical-docs"
+seal evidence "$staging/evidence"
+rm -rf "$staging"
+(cd "$output" && sha256sum ./*.zip > SHA256SUMS)
+cat "$output/SHA256SUMS"

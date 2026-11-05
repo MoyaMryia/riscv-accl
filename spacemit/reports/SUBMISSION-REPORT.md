@@ -75,6 +75,11 @@ No device permission or system change forms part of this campaign.
 | Runtime | SPERT 0.6.2 and `libspine_tcm.so.3.0.1`; exact file hashes remain in the build receipt |
 | Build | Release, IME1 enabled, OpenMP disabled, Native disabled, ZBA enabled, repack disabled, CPU backend |
 
+The required base models are `Qwen3.5-2B-Instruct` and `Qwen3.5-4B-Instruct`.
+The delivered files come from the official `Qwen/Qwen3.5-2B` revision `15852e8c16360a2fea060d615a32b45270f8a8fc` and `Qwen/Qwen3.5-4B` revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`.
+Official metadata marks both repositories as post-trained products.
+Identity records are in the [official input lock](../models/official-source-lock.json).
+
 The two model files use Q4_0 weights and Q4_0 embeddings.
 Their names contain MTP tensors, but this release uses direct decode.
 The package does not contain weights or vendor runtime libraries.

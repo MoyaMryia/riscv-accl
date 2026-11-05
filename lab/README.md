@@ -27,3 +27,18 @@
 `*.tar.gz` 是实验目录的保留归档。
 归档包文件名不固定，按前缀匹配实验名。
 需要长期保留的材料按[归档清单](../archive/README.md)的规则处理。
+
+## 已删除的旧成果包
+
+2026-10-31 删除下列旧成果包归档与本机解压副本。
+
+| 路径 | 删除内容 |
+| --- | --- |
+| `final-release-20261022/` | 整个目录 |
+| `committee-release-20261015/` | `final-release.tar.gz`、`extracted/`、`staging/` |
+| `tcm-final-release-20261016/` | `release/`、`extracted/` |
+| `report-refresh-20261016/` | `release/` |
+
+身份记录保留在 `spacemit/final-release/` 的 `package-receipt.json` 与 `committee-receipt.json`。
+各目录的核验脚本、日志、收据和 PDF 页面图保留。
+新上传包见 [上传指南](../spacemit/final-release/submission/PORTAL-UPLOAD.md)。

@@ -1,0 +1,156 @@
+"""重复批次控制器测试：注入失败、验证隔离与门禁。
+
+测试不启动服务器，也不访问板端。
+"""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import repeat
+
+
+class Handler:
+    """记录调用顺序；指定标签抛出指定异常。"""
+
+    def __init__(self, failures):
+        self.failures = failures
+        self.ran = []
+
+    def __call__(self, job, folder):
+        label = repeat.label_for(job)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'output.partial').write_text('partial output\n', encoding='utf-8')
+        if label in self.failures:
+            raise self.failures[label]
+        self.ran.append(label)
+        (folder / 'result.json').write_text(json.dumps(dict(job, status='pass')), encoding='utf-8')
+
+
+PLAN = [dict(model='2B', input_tokens=8192, repeat=1),
+    dict(model='2B', input_tokens=8192, repeat=2),
+    dict(model='4B', input_tokens=8192, repeat=1),
+    dict(model='4B', input_tokens=8192, repeat=2),
+    dict(model='2B', input_tokens=16384, repeat=2),
+    dict(model='4B', input_tokens=16384, repeat=2)]
+
+FAILURES = {
+    '2B-p8192-r1': RuntimeError('output truncated'),
+    '4B-p8192-r1': TimeoutError('request timed out'),
+    '2B-p16384-r2': RuntimeError('worker crashed'),
+    '4B-p16384-r2': RuntimeError('decode history differs'),
+}
+
+
+class BatchTests(unittest.TestCase):
+    def run_batch(self, failures):
+        root = Path(self.tmp.name) / 'results'
+        batch = repeat.Batch(PLAN, root)
+        handler = Handler(failures)
+        status = batch.run(handler)
+        return root, batch.summary, status, handler
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_injected_failures_keep_the_next_request_running(self):
+        root, summary, status, handler = self.run_batch(FAILURES)
+        self.assertEqual(status, 1)
+        self.assertEqual(summary['status'], 'complete-with-failures')
+        self.assertEqual(sorted(summary['failed']), sorted(FAILURES))
+        self.assertEqual(len(summary['completed']), len(PLAN))
+        self.assertEqual(handler.ran, ['2B-p8192-r2', '4B-p8192-r2'])
+        for label, error in FAILURES.items():
+            folder = root / label
+            self.assertTrue((folder / 'output.partial').exists())
+            self.assertIn(type(error).__name__, (folder / 'traceback.txt').read_text())
+            result = json.loads((folder / 'result.json').read_text())
+            self.assertEqual(result['status'], 'failed')
+            self.assertIn(str(error), result['error'])
+
+    def test_every_planned_request_has_a_lettered_receipt(self):
+        root, summary, status, _ = self.run_batch(FAILURES)
+        receipts = json.loads((root / 'receipts.json').read_text())
+        for job in PLAN:
+            label = repeat.label_for(job)
+            self.assertIn(f'{label}/result.json', receipts)
+        self.assertEqual(summary['planned'], len(PLAN))
+
+    def test_clean_plan_passes_the_gate(self):
+        root, summary, status, handler = self.run_batch({})
+        self.assertEqual(status, 0)
+        self.assertEqual(summary['status'], 'pass')
+        self.assertEqual(summary['failed'], [])
+        self.assertEqual(len(handler.ran), len(PLAN))
+
+    def test_a_single_failure_keeps_the_gate_false(self):
+        root, summary, status, _ = self.run_batch({'2B-p8192-r2': RuntimeError('output truncated')})
+        self.assertEqual(status, 1)
+        self.assertEqual(summary['status'], 'complete-with-failures')
+        self.assertEqual(summary['failed'], ['2B-p8192-r2'])
+
+
+    def test_internal_error_stops_the_batch(self):
+        ran = []
+
+        def handler(job, folder):
+            label = repeat.label_for(job)
+            ran.append(label)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / 'result.json').write_text(json.dumps(dict(job, status='pass')), encoding='utf-8')
+            if label == '2B-p8192-r2':
+                raise AttributeError('controller bug')
+
+        root = Path(self.tmp.name) / 'internal'
+        batch = repeat.Batch(PLAN, root)
+        with self.assertRaises(AttributeError):
+            batch.run(handler)
+        self.assertEqual(ran, ['2B-p8192-r1', '2B-p8192-r2'])
+        summary = json.loads((root / 'summary.json').read_text())
+        self.assertEqual(summary['status'], 'failed')
+        self.assertIn('AttributeError', summary['error'])
+        self.assertEqual(summary['failed'], [])
+
+
+class PlanTests(unittest.TestCase):
+    # 已有最终臂记录，作为 rep 0 与 rep 1 计入每形状 3 次重复。
+    # 8192 见 2026-10-14 对照；16384 与 32768 见 2026-10-16 容量报告。
+    EXISTING = {(8192, '2B'): {0}, (8192, '4B'): {0},
+        (16384, '2B'): {0, 1}, (16384, '4B'): {0, 1},
+        (32768, '2B'): {0}, (32768, '4B'): {0}}
+
+    def test_plan_completes_three_repetitions_per_shape(self):
+        for (length, model), existing in self.EXISTING.items():
+            planned = {job['repeat'] for job in repeat.PLAN
+                if job['model'] == model and job['input_tokens'] == length}
+            self.assertEqual(planned & existing, set(), f'{model} {length} repeats a recorded request')
+            self.assertEqual(existing | planned, {0, 1, 2}, f'{model} {length}')
+
+    def test_plan_covers_every_planned_shape_only(self):
+        shapes = {(job['model'], job['input_tokens']) for job in repeat.PLAN}
+        self.assertEqual(shapes, {(model, length) for length, model in self.EXISTING})
+
+    def test_labels_are_unique(self):
+        labels = [repeat.label_for(job) for job in repeat.PLAN]
+        self.assertEqual(len(labels), len(set(labels)))
+
+    def test_plan_is_two_ascending_passes(self):
+        lengths = [job['input_tokens'] for job in repeat.PLAN]
+        drops = [i for i in range(1, len(lengths)) if lengths[i] < lengths[i - 1]]
+        self.assertEqual(len(drops), 1, 'the second pass must start one time')
+        for part in (lengths[:drops[0]], lengths[drops[0]:]):
+            self.assertEqual(part, sorted(part))
+        self.assertEqual(lengths[-1], 32768, 'the longest request runs last')
+
+    def test_every_shape_has_a_deadline_and_a_capacity(self):
+        for job in repeat.PLAN:
+            limits = repeat.LIMITS[job['input_tokens']]
+            self.assertGreater(limits['timeout_s'], 0)
+            self.assertGreaterEqual(limits['context'], job['input_tokens'] + 4096)
+
+
+if __name__ == '__main__':
+    unittest.main()

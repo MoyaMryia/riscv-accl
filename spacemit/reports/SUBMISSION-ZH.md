@@ -74,6 +74,11 @@
 | 运行库 | SPERT 0.6.2 和 `libspine_tcm.so.3.0.1`，文件散列见构建收据 |
 | 构建 | Release，IME1 开，OpenMP 关，Native 关，ZBA 开，repack 关，CPU 后端 |
 
+赛题要求的基座名称为 `Qwen3.5-2B-Instruct` 和 `Qwen3.5-4B-Instruct`。
+交付文件来自官方仓库 `Qwen/Qwen3.5-2B` 的修订 `15852e8c16360a2fea060d615a32b45270f8a8fc` 和 `Qwen/Qwen3.5-4B` 的修订 `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`。
+官方元数据把这两个仓库标为后训练产品。
+身份记录见[官方输入锁](../models/official-source-lock.json)。
+
 两个模型文件均为 Q4_0 权重和 Q4_0 嵌入。
 文件名含 MTP，表示文件带有草稿张量；本版使用直接解码。
 交付包不含模型权重和厂商运行库。

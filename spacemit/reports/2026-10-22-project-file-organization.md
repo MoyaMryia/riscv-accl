@@ -117,6 +117,7 @@ PDF 由同目录 TeX 生成，中文用 XeLaTeX，英文用 pdfLaTeX，各运行
 归档为 `lab/final-release-20261022/release/final-release.tar.gz`。
 SHA-256 为 `0dcb96abc613fd6e68e3adff67c1d584c59a20b8ba5f0a9e4626bcced859fa86`，字节数 4,297,873,704。
 解压后 `sha256sum -c SHA256SUMS` 通过，覆盖 9,597 个文件。
+2026-10-31 从本机删除该归档。身份以上面两行的数值和 `package-receipt.json` 为准。
 
 ## 原位保留
 

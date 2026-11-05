@@ -69,6 +69,8 @@
 | [2026-10-02-recurrent-prefill.md](2026-10-02-recurrent-prefill.md) | 循环预填充融合 |
 | [2026-10-03-infrastructure-research.md](2026-10-03-infrastructure-research.md) | 未用路径调研与 GEMM 路由 |
 | [2026-10-06-k1-roofline-results.md](2026-10-06-k1-roofline-results.md) | 实测内存带宽与直接推理参照 |
+| [2026-10-31-memory-bandwidth-results.md](2026-10-31-memory-bandwidth-results.md) | 单簇与跨簇读取、STREAM 读写吞吐和单颗内存解释 |
+| [2026-10-31-inference-placement-results.md](2026-10-31-inference-placement-results.md) | 推理核心分配、固定工作线程与 DDR 计数核查 |
 | [2026-10-06-ssm-conv-rvv-results.md](2026-10-06-ssm-conv-rvv-results.md) | 通道主序 SSM 卷积正确性 |
 | [2026-10-06-ssm-history-diagnosis.md](2026-10-06-ssm-history-diagnosis.md) | SSM 历史拷贝诊断与修复 |
 | [2026-10-06-ssm-conv-repaired-results.md](2026-10-06-ssm-conv-repaired-results.md) | 修复后的 SSM 卷积筛选 |

@@ -4,6 +4,7 @@
 规则：
 - 只扫描活动文档。`spacemit/reports/raw/`、`spacemit/reports/snapshots/`
   与不随 Git 分发的目录不参与扫描。
+- 已提交的原始记录不得修改或删除。新增原始记录不阻断。
 - 失效链接按 `tools/doc_links_baseline.json` 判定。基线只能缩小：
   清单外的新失效链接失败，清单中已修复的条目也失败，需运行 `--prune`。
 - 每次运行先用 `1` 覆盖退出状态文件，进程崩溃时该文件保持失败。
@@ -244,15 +245,23 @@ def check_required():
     return {'required': len(REQUIRED), 'absent': absent, 'lab_readme_tracked': tracked}
 
 
+def frozen_paths(*args):
+    completed = subprocess.run(['git', '-C', str(ROOT), *args], check=True, capture_output=True, text=True)
+    return [line for line in completed.stdout.splitlines() if line.strip()]
+
+
 def check_frozen(before, staged):
+    trees = list(FROZEN_TREES)
     if staged:
-        command = ['git', '-C', str(ROOT), 'diff', '--cached', '--name-only', '--', *FROZEN_TREES]
+        added = set(frozen_paths('diff', '--cached', '--name-only', '--diff-filter=A', '--', *trees))
+        changed = [name for name in frozen_paths('diff', '--cached', '--name-only', '--', *trees)
+                   if name not in added]
     else:
-        command = ['git', '-C', str(ROOT), 'status', '--porcelain', '--', *FROZEN_TREES]
-    status = subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
-    lines = [line.strip() for line in status.splitlines() if line.strip()]
+        added = set(frozen_paths('ls-files', '--others', '--exclude-standard', '--', *trees))
+        changed = frozen_paths('diff', '--name-only', '--', *trees)
     result = {'mode': 'staged' if staged else 'worktree',
-              'changed_paths': lines, 'changed_count': len(lines),
+              'changed_paths': changed, 'changed_count': len(changed),
+              'additions': sorted(added), 'addition_count': len(added),
               'manifest_compared': before is not None}
     if before is None:
         return result
