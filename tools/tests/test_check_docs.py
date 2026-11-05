@@ -66,6 +66,23 @@ class FrozenTests(unittest.TestCase):
         result = check_docs.check_frozen(None, False)
         self.assertEqual(result['changed_paths'], ['spacemit/reports/raw/batch-1/result.json'])
 
+    def test_worktree_mode_accepts_staged_additions(self):
+        """同一份新证据不得因 git add 与否得到相反结论。"""
+        (self.tree / 'batch-2').mkdir()
+        (self.tree / 'batch-2' / 'result.json').write_text('{}\n', encoding='utf-8')
+        self.git('add', '-A')
+        result = check_docs.check_frozen(None, False)
+        self.assertEqual(result['changed_paths'], [])
+        self.assertEqual(result['additions'], ['spacemit/reports/raw/batch-1/batch-2/result.json'])
+
+    def test_worktree_mode_lists_each_new_file(self):
+        (self.tree / 'batch-3').mkdir()
+        (self.tree / 'batch-3' / 'a.json').write_text('{}\n', encoding='utf-8')
+        (self.tree / 'batch-3' / 'b.json').write_text('{}\n', encoding='utf-8')
+        result = check_docs.check_frozen(None, False)
+        self.assertEqual(result['additions'], ['spacemit/reports/raw/batch-1/batch-3/a.json',
+            'spacemit/reports/raw/batch-1/batch-3/b.json'])
+
     def test_worktree_mode_sees_staged_changes(self):
         """CI 走工作区模式：已暂存的修改必须仍然失败。"""
         self.file.write_text('{"value": 4}\n', encoding='utf-8')
@@ -86,6 +103,15 @@ class FrozenTests(unittest.TestCase):
             encoding='utf-8')
         result = check_docs.check_frozen(manifest, False)
         self.assertEqual(result['changed_or_missing'], ['spacemit/reports/raw/batch-1/result.json'])
+
+
+class RepositoryGateTests(unittest.TestCase):
+    def test_repository_passes_its_own_gate(self):
+        """门禁必须由 main 调用；本仓库当前状态应通过。"""
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(check_docs.main([]), 0)
 
 
 class GateTests(unittest.TestCase):

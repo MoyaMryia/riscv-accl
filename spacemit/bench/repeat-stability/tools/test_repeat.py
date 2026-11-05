@@ -10,8 +10,17 @@ import unittest
 
 import repeat
 
-ROOT = Path(__file__).resolve().parents[4]
-FROZEN_TOOLS = ROOT / 'spacemit/reports/raw/k1-ultralong-20261016-r1/board/k1-ultralong-20261014-r1/tools'
+def repository_root():
+    """从本文件向上寻找 Git 根目录。副本放在仓库外时返回 None。"""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / '.git').exists():
+            return parent
+    return None
+
+
+ROOT = repository_root()
+FROZEN_TOOLS = (ROOT / 'spacemit/reports/raw/k1-ultralong-20261016-r1/board/'
+    'k1-ultralong-20261014-r1/tools') if ROOT else Path('/nonexistent')
 
 
 class Handler:
@@ -75,12 +84,15 @@ class BatchTests(unittest.TestCase):
             self.assertEqual(result['status'], 'failed')
             self.assertIn(str(error), result['error'])
 
-    def test_every_planned_request_has_a_lettered_receipt(self):
+    def test_every_planned_request_has_its_own_receipts(self):
         root, summary, status, _ = self.run_batch(FAILURES)
-        receipts = json.loads((root / 'receipts.json').read_text())
         for job in PLAN:
-            label = repeat.label_for(job)
-            self.assertIn(f'{label}/result.json', receipts)
+            folder = root / repeat.label_for(job)
+            receipts = json.loads((folder / 'receipts.json').read_text())
+            self.assertIn('result.json', receipts)
+            self.assertNotIn('receipts.json', receipts)
+            for name, value in receipts.items():
+                self.assertEqual(repeat.common.sha(folder / name), value, name)
         self.assertEqual(summary['planned'], len(PLAN))
 
     def test_clean_plan_passes_the_gate(self):
@@ -155,6 +167,26 @@ class BatchTests(unittest.TestCase):
         (folder / 'result.json').write_text(json.dumps(result), encoding='utf-8')
         with self.assertRaises(ValueError):
             repeat.Batch([PLAN[0]], root).run(Handler({}))
+
+
+class VerdictTests(unittest.TestCase):
+    """内存守护未运行时，请求不得记为通过。"""
+
+    def test_full_record_with_samples_passes(self):
+        self.assertEqual(repeat.verdict(dict(status='pass'), [dict(rss_kib=1)], None), {})
+
+    def test_missing_samples_fail_the_request(self):
+        change = repeat.verdict(dict(status='pass'), [], None)
+        self.assertEqual(change['status'], 'failed')
+        self.assertEqual(change['error'], 'memory samples are empty')
+
+    def test_monitor_failure_fails_the_request(self):
+        change = repeat.verdict(dict(status='pass'), [dict(rss_kib=1)], 'monitor failure: OSError')
+        self.assertEqual(change['status'], 'failed')
+        self.assertIn('monitor failure', change['error'])
+
+    def test_failed_request_stays_failed_with_its_reason(self):
+        self.assertEqual(repeat.verdict(dict(status='failed', error='output count differs'), [], None), {})
 
 
 class PlanTests(unittest.TestCase):

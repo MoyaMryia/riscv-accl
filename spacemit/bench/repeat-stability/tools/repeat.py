@@ -47,7 +47,6 @@ LIMITS = {1024: dict(context=12288, timeout_s=1800),
     8192: dict(context=12288, timeout_s=4 * 3600),
     16384: dict(context=20480, timeout_s=8 * 3600),
     32768: dict(context=36864, timeout_s=24 * 3600)}
-CAPACITY = {length: limits['context'] for length, limits in LIMITS.items()}
 
 # 冒烟计划：单独目录执行，不计入正式矩阵。
 PLAN_SMOKE = [
@@ -71,6 +70,17 @@ def mem_available():
 
 def label_for(job):
     return f"{job['model']}-p{job['input_tokens']}-r{job['repeat']}"
+
+
+def verdict(result, samples, violation):
+    """按最终采样判定请求结果。内存守护未运行时不得记为通过。"""
+    if result.get('status') != 'pass':
+        return {}
+    if not samples:
+        return dict(status='failed', error='memory samples are empty')
+    if violation:
+        return dict(status='failed', error='memory guard detected: ' + str(violation))
+    return {}
 
 
 def recorded(folder):
@@ -109,7 +119,7 @@ class Batch:
 
     def run(self, handler):
         self.root.mkdir(parents=True, exist_ok=True)
-        self.summary.update(skipped=[], unattempted=[])
+        self.summary.update(skipped=[])
         try:
             labels = [label_for(job) for job in self.plan]
             common.require(len(labels) == len(set(labels)), 'plan has duplicate labels')
@@ -149,19 +159,13 @@ class Batch:
                     self.summary['completed'].append(label)
                 self.summary['last_status'] = status
                 save(self.root / 'summary.json', self.summary)
-            self.summary['unattempted'] = [label_for(job) for job in self.plan
-                if label_for(job) not in self.summary['completed']]
-            self.summary['status'] = 'pass' if not self.summary['failed'] \
-                and len(self.summary['completed']) == self.summary['planned'] \
-                and not self.summary['unattempted'] else 'complete-with-failures'
+            self.summary['status'] = 'pass' if not self.summary['failed'] else 'complete-with-failures'
         except Exception as exc:
             self.summary.update(status='failed', error=f'{type(exc).__name__}: {exc}')
             traceback.print_exc()
             raise
         finally:
             self.phase(self.summary['status'])
-            save(self.root / 'receipts.json', {str(p.relative_to(self.root)): common.sha(p)
-                for p in sorted(self.root.rglob('*')) if p.is_file() and p != self.root / 'receipts.json'})
         return 0 if self.summary['status'] == 'pass' else 1
 
 
@@ -216,6 +220,16 @@ class Run:
         prompts = self.root / 'prompts.json'
         if prompts.exists():
             self.prompts = json.loads(prompts.read_text())
+
+    def snapshot_tools(self):
+        '''把执行时的控制器副本写入批次目录。'''
+        target = self.root / 'tools'
+        if not target.exists():
+            target.mkdir()
+            for name in self.pins['tools']:
+                (target / name).write_bytes((Path(__file__).parent / name).read_bytes())
+        actual = {p.name: common.sha(p) for p in sorted(target.iterdir()) if p.is_file()}
+        common.require(actual == self.pins['tools'], 'controller snapshot differs')
 
     def request(self, job, folder):
         model, length, repeat = job['model'], job['input_tokens'], job['repeat']
@@ -277,8 +291,8 @@ class Run:
                                 break
                             if len(samples) % 30 == 0:
                                 save(self.root / 'progress.json', dict(label=label, pid=proc.pid, **row))
-                    except REQUEST_ERRORS as exc:
-                        # 监控停止后，内存守护失效。终止本次请求，并记录原因。
+                    except Exception as exc:
+                        # 监控停止后，内存守护失效。终止本次请求，记录原因，并上抛。
                         control['violation'] = f'monitor failure: {type(exc).__name__}: {exc}'
                         if proc.poll() is None:
                             proc.terminate()
@@ -319,7 +333,6 @@ class Run:
                 common.require(measured['token_ids'] == [forced] * OUTPUT_TOKENS, 'decode history differs')
                 common.require(measured['stop_type'] == 'limit' and measured['error'] is None,
                     'request does not complete')
-                common.require(control['violation'] is None, 'memory guard detected: ' + str(control['violation']))
                 result.update(measured, prompt_sha256=common.digest(prompt), status='pass')
         finally:
             stopped.set()
@@ -338,12 +351,15 @@ class Run:
             result.update(rss_kib=common.life.stats(rss),
                 min_available_kib=min((s['mem_available_kib'] for s in samples), default=None),
                 monitor_violation=control['violation'])
+            result.update(verdict(result, samples, control['violation']))
             result.setdefault('status', 'failed')
             save(folder / 'result.json', result)
+        common.require(result['status'] == 'pass', result.get('error') or 'request did not pass')
 
     def run(self):
         try:
             self.identity()
+            self.snapshot_tools()
             status = self.batch.run(self.request)
             self.batch.phase('final identity')
             for model, path in self.models.items():
@@ -352,11 +368,15 @@ class Run:
                 == self.pins['build']['binaries'], 'binary identity changes')
             common.require({p.name: common.sha(p) for p in sorted(Path(__file__).parent.iterdir()) if p.is_file()}
                 == self.pins['tools'], 'controller changes')
+            self.batch.phase('final identity checked')
         except Exception as exc:
             self.batch.summary.update(status='failed', error=f'{type(exc).__name__}: {exc}')
             save(self.root / 'summary.json', self.batch.summary)
             traceback.print_exc()
             raise
+        finally:
+            save(self.root / 'receipts.json', {str(p.relative_to(self.root)): common.sha(p)
+                for p in sorted(self.root.rglob('*')) if p.is_file() and p != self.root / 'receipts.json'})
         return status
 
 

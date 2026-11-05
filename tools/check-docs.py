@@ -259,9 +259,10 @@ def check_frozen(before, staged):
                    if name not in added]
     else:
         # 工作区模式必须同时看见未暂存与已暂存的改动与删除。
-        for line in frozen_paths('status', '--porcelain', '--', *trees):
+        # --untracked-files=all 逐文件列出新增目录，不折叠成目录名。
+        for line in frozen_paths('status', '--porcelain', '--untracked-files=all', '--', *trees):
             state, name = line[:2], line[3:]
-            if state == '??':
+            if state in ('??', 'A ', 'AM'):
                 added.add(name)
             elif ' -> ' in name:
                 changed.extend(name.split(' -> '))
