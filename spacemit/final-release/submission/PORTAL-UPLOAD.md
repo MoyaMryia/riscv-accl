@@ -3,7 +3,7 @@
 本页把赛题提交页的五个字段对应到本仓库的实际文件。
 其中四个字段是上传槽位，`pack-portal.sh` 生成前三个槽位的压缩包。
 赛题：RISC-V 高水平应用方向 > 基于 K1 AI CPU 的 Qwen3.5 本地部署与性能优化。
-核对日期：2026-10-31，Asia/Singapore。
+核对日期：2026-11-06，Asia/Singapore。
 
 ## 提交页字段
 
@@ -20,13 +20,13 @@
 
 ## 上传槽位与本地材料
 
-大小与文件数为 2026-10-31 的一次实测结果。
+大小与文件数为 2026-11-06 的一次实测结果。
 同一输入重复运行生成相同字节。
 
 | 槽位 | 压缩包 | 内容 | 大小 | 文件数 |
 | --- | --- | --- | ---: | ---: |
 | 相关证明材料 | `code-and-scripts.zip` | `runtime/`、`converter-source/`、`model-materials/`、`tools/`、部署入口与包内说明 | 84,881,403 字节 | 6602 |
-| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` | 364,948 字节 | 22 |
+| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` | 557,006 字节 | 23 |
 | 其他材料附件 | `evidence.zip` | `manifest.json`、`evidence/` 中的核验收据与补充归档 | 3,083,369 字节 | 261 |
 | 项目演示视频 | 待录制 | 无 | 无 | 无 |
 
@@ -73,6 +73,7 @@ bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261031
 
 检查记录：2026-10-31 用 400,000 字节的临时上限触发上限分支，退出码为 1。
 同日改动一个槽位文件触发内容核对，退出码为 1。
+2026-11-06 重新生成三个压缩包，`sha256sum -c` 三项全部通过。
 
 核对压缩包身份。
 
@@ -102,6 +103,9 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 任务：在 K1 上录制一次完整演示，并提交单文件压缩包。
 `final-release/` 与 `spacemit/reports/` 中没有录像文件。
 录制按下列顺序进行。
+
+上传包目录为 `lab/portal-upload-20261106`。
+任务：按下列顺序录制演示视频。
 
 1. 执行 `bash deploy.sh /absolute/path/to/model.gguf` 启动服务。
 2. 读取 `/health` 的输出。
