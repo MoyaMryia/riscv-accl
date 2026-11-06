@@ -1,6 +1,6 @@
 # Submission evidence appendix
 
-Evidence cutoff: October 16, 2026, Asia/Singapore.
+Evidence cutoff: October 16, 2026, Asia/Singapore, with later acceptance records to November 6, 2026.
 This appendix supports the [current report](SUBMISSION-REPORT.md).
 The [October 12 appendix](snapshots/2026-10-12/SUBMISSION-EVIDENCE.md) retains the previous claim map in full.
 
@@ -16,6 +16,7 @@ The [October 12 appendix](snapshots/2026-10-12/SUBMISSION-EVIDENCE.md) retains t
 | Natural answer quality | [2B final](raw/k1-final-default-20261014-r3/comparison-r3/answer-2B-final/answer.json), [4B final](raw/k1-final-default-20261014-r3/comparison-r3/answer-4B-final/answer.json) | 106 checks per answer; one Unicode task does not establish general quality |
 | Native and default state identity | [Validation summary](raw/k1-final-default-20261014-r3/final-validation-r3/summary.json), [state records](raw/k1-final-default-20261014-r3/final-validation-r3/state.json) | 789 native cases and 64 short state records; long state remains pending |
 | Preserved default failures | [r1 check](raw/k1-final-default-20261014-r3/r1-failure-verification.json), [r2 check](raw/k1-final-default-20261014-r3/r2-failure-verification.json) | Parser assertion and automatic four-slot startup remain in the evidence |
+| Long-input repeat stability | [Verification](raw/k1-stability-20261105-r1/verification.json), [report](2026-11-06-repeat-stability-results.md) | 10 requests; three final-arm records per model and shape; largest-to-smallest request time ratio 1.005 to 1.017 |
 | Previous report preserved | [Snapshot receipts](snapshots/2026-10-12/receipts.json) | Original Markdown, TeX, PDF, template, filter, and export script retain their bytes |
 
 ## 2. Complete archive and compact text view
