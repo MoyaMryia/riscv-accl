@@ -5,6 +5,7 @@ Document check: October 22, 2026, Asia/Singapore.
 Use the [topic index](TOPICS.md) to find a report by theme.
 Archived material and in-place historical material are in the [archive inventory](../../archive/README.md).
 
+- [Official artifact load](2026-11-06-official-load-results.md): both 2026-10-21 official-checkpoint artifacts load on K1 and answer Paris. The 2B request takes 4.1 s and the 4B request 8.4 s.
 - [Long state results](2026-11-06-long-state-results.md): both models recall an early access code at 8192 and 16384. Prefix reuse cuts 2B requests by 38.7-43.2% and 4B by 34.6-35.9%. 4B at 8192 diverges from the single pass at token 157.
 - [Repeat stability results](2026-11-06-repeat-stability-results.md): all 10 requests pass with exit status 0. Each model and shape has three final-arm records. The largest-to-smallest request time ratio is 1.005 to 1.017.
 - [Memory bandwidth results](2026-10-31-memory-bandwidth-results.md): 210 read samples pass. Two cores in separate clusters reach 8.28–8.30 GB/s. The two batches retain eight failed calls.

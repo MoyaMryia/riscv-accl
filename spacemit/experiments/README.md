@@ -14,6 +14,7 @@ the base and the patch-order instructions of each experiment.
 
 | Experiment | Present interpretation |
 | --- | --- |
+| [Official artifact load](2026-11-06-official-load.md) | [Completed](../reports/2026-11-06-official-load-results.md): both official artifacts load and answer Paris. |
 | [Long state correctness](2026-11-06-long-state.md) | [Completed](../reports/2026-11-06-long-state-results.md): 2B passes all shapes. 4B failed on the 16-token budget. |
 | [4B long state retest](2026-11-06-long-state-4b.md) | [Completed](../reports/2026-11-06-long-state-results.md): 4B recalls the code at 8192 and 16384 with a 256-token budget. The 8192 chunked run diverges at token 157. |
 | [Repeat stability](2026-11-05-repeat-stability.md) | [Completed](../reports/2026-11-06-repeat-stability-results.md): 10 requests pass, exit status 0, and each model and shape holds three final-arm records. |

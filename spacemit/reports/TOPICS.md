@@ -72,6 +72,7 @@
 | [2026-10-31-memory-bandwidth-results.md](2026-10-31-memory-bandwidth-results.md) | 单簇与跨簇读取、STREAM 读写吞吐和单颗内存解释 |
 | [2026-10-31-inference-placement-results.md](2026-10-31-inference-placement-results.md) | 推理核心分配、固定工作线程与 DDR 计数核查 |
 | [2026-11-06-long-state-results.md](2026-11-06-long-state-results.md) | 长状态召回与分块续写：两模型 8192／16384 |
+| [2026-11-06-official-load-results.md](2026-11-06-official-load-results.md) | 官方检查点产物在 K1 上加载与短回答 |
 | [2026-11-06-repeat-stability-results.md](2026-11-06-repeat-stability-results.md) | 长输入重复稳定性：每形状 3 次最终臂记录 |
 | [2026-10-06-ssm-conv-rvv-results.md](2026-10-06-ssm-conv-rvv-results.md) | 通道主序 SSM 卷积正确性 |
 | [2026-10-06-ssm-history-diagnosis.md](2026-10-06-ssm-history-diagnosis.md) | SSM 历史拷贝诊断与修复 |

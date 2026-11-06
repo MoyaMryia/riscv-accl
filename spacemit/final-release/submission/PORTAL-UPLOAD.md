@@ -26,8 +26,8 @@
 | 槽位 | 压缩包 | 内容 | 大小 | 文件数 |
 | --- | --- | --- | ---: | ---: |
 | 相关证明材料 | `code-and-scripts.zip` | `runtime/`、`converter-source/`、`model-materials/`、`tools/`、部署入口与包内说明 | 84,881,796 字节 | 6603 |
-| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` | 563,933 字节 | 24 |
-| 其他材料附件 | `evidence.zip` | `manifest.json`、`evidence/` 中的核验收据与补充归档 | 3,083,370 字节 | 261 |
+| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` | 566,065 字节 | 25 |
+| 其他材料附件 | `evidence.zip` | `manifest.json`、`evidence/` 中的核验收据与补充归档 | 3,083,367 字节 | 261 |
 | 项目演示视频 | 待录制 | 无 | 无 | 无 |
 
 三个压缩包都在上限以内。
@@ -73,7 +73,7 @@ bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261031
 
 检查记录：2026-10-31 用 400,000 字节的临时上限触发上限分支，退出码为 1。
 同日改动一个槽位文件触发内容核对，退出码为 1。
-2026-11-06 重新生成三个压缩包，`sha256sum -c` 三项全部通过。最终目录为 `lab/portal-upload-20261106-r5`。
+2026-11-06 重新生成三个压缩包，`sha256sum -c` 三项全部通过。最终目录为 `lab/portal-upload-20261106-r6`。
 
 核对压缩包身份。
 
@@ -104,7 +104,7 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 `final-release/` 与 `spacemit/reports/` 中没有录像文件。
 录制按下列顺序进行。
 
-上传包目录为 `lab/portal-upload-20261106-r5`。
+上传包目录为 `lab/portal-upload-20261106-r6`。
 任务：按下列顺序录制演示视频。
 
 1. 执行 `bash deploy.sh /absolute/path/to/model.gguf` 启动服务。

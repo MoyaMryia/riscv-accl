@@ -26,6 +26,7 @@ REPORTS = (
     '2026-10-22-long-context-natural-results.md',
     '2026-11-06-repeat-stability-results.md',
     '2026-11-06-long-state-results.md',
+    '2026-11-06-official-load-results.md',
 )
 ENTRY_PAGES = {
     'README.md': 'README.md',

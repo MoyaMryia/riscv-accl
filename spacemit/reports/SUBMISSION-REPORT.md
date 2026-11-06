@@ -336,6 +336,7 @@ Section 5 and section 5.1 keep the frozen performance numbers.
 - MTP docstring rule: the prompt-only rule gives a 3.48% net time gain with a 1.30% to 5.10% family-cluster interval ([report](2026-10-21-2b-mtp-docstring-rule-validation.md)).
 - Long-input repeat stability: all 10 requests pass with exit status 0, and the largest-to-smallest request time ratio per shape is 1.005 to 1.017 ([report](2026-11-06-repeat-stability-results.md)).
 - Long state correctness: both models recall an early access code at 8192 and 16384 inputs, and prefix reuse cuts the 2B 8192 request from 412.3 s to 234.0 s and the 16384 request from 1057.2 s to 648.2 s ([report](2026-11-06-long-state-results.md)).
+- Official artifact load: both 2026-10-21 official-checkpoint artifacts load on K1 and answer `Paris`; the 2B request takes 4.1 s and the 4B request 8.4 s ([report](2026-11-06-official-load-results.md)).
 
 ## Scope
 
@@ -348,7 +349,7 @@ The tested board has 16 GB of RAM.
 
 - Pending: token equality between the 4B chunked continuation and the single pass at 8192 inputs. Blocker: the two runs diverge at token 157, and the first 156 tokens match. Release condition: fix reuse-state restore for hybrid models in the framework, or recompute the affected state after reuse and repeat the shape.
 - Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker: the final comparison measures the whole version. Release condition: disable one path at a time on the same r3 binary and measure pairs.
-- Pending: the mapping from the two Unsloth input files of the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release does not state the official revision mapping. Release condition: obtain that mapping, or load the 2026-10-21 official artifacts on K1 and complete the same checks.
+- Pending: the revision mapping from the two Unsloth input files of the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release does not state the official revision mapping. Release condition: obtain that mapping.
 - Pending: a unified public download archive for the exact dependencies. Blocker: the vendor runtime libraries are not in the package. Release condition: publish the exact runtime files with their SHA-256 values.
 Peak memory is measured on the 16 GB board: peak RSS is 2471, 2569, and 2767 MiB for 2B at 8192, 16384, and 32768 inputs, and 5342, 5601, and 6118 MiB for 4B; the lowest available memory over all requests is 11.1 GiB.
 An 8 GB device is not a contest requirement (`Requirements.md` line 10), and this release reports no result for that capacity.
