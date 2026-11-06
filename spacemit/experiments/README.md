@@ -18,7 +18,7 @@ the base and the patch-order instructions of each experiment.
 | [Long state correctness](2026-11-06-long-state.md) | [Completed](../reports/2026-11-06-long-state-results.md): 2B passes all shapes. 4B failed on the 16-token budget. |
 | [4B long state retest](2026-11-06-long-state-4b.md) | [Completed](../reports/2026-11-06-long-state-results.md): 4B recalls the code at 8192 and 16384 with a 256-token budget. The 8192 chunked run diverges at token 157. |
 | [Repeat stability](2026-11-05-repeat-stability.md) | [Completed](../reports/2026-11-06-repeat-stability-results.md): 10 requests pass, exit status 0, and each model and shape holds three final-arm records. |
-| [Long-prefill profile](2026-11-03-long-prefill-profile.md) | Protocol frozen. The 2B 128-token smoke check passes with exit status 0. The four-call matrix did not start. |
+| [Long-prefill profile](2026-11-03-long-prefill-profile.md) | [Completed](../reports/2026-11-07-long-prefill-profile-results.md): 4 of 4 requests pass. Attention self share rises from 11.3% to 18.0% between 8192 and 16384. |
 | [Inference placement](2026-10-31-inference-placement.md) | [Completed](../reports/2026-10-31-inference-placement-results.md): two batches pass 40 of 40 calls. No placement arm beats the default by 3%. |
 | [Inference bandwidth handoff](2026-10-31-inference-bandwidth-handoff.md) | Measurement handoff for the placement and bandwidth batches. |
 | [Memory bandwidth](2026-10-30-memory-bandwidth.md) | [Completed](../reports/2026-10-31-memory-bandwidth-results.md): 210 read samples pass. |
