@@ -36,6 +36,8 @@ ENTRY_PAGES = {
 }
 LINK = re.compile(r'\[([^\]]+)\]\(([^\s)]+)\)')
 NOT_IN_SUMS = {'SHA256SUMS', 'report-refresh-receipt.json'}
+# 部署入口与软内存记录器随包更新。
+TOP_FILES = ('deploy.sh', 'deploy.py', 'rss-watch.py')
 
 
 def sha(path):
@@ -179,6 +181,8 @@ def main():
                           'k1-final-20261013-r3.tar.gz')
     if not production_archive.exists():
         raise SystemExit('缺少原生产归档：' + str(production_archive))
+    for name in TOP_FILES:
+        shutil.copy2(TEMPLATES / name, package / name)
     copy_entry_pages(package)
     seen, missing = copy_reports(repo, package)
     update_manifest(package, source_receipt)

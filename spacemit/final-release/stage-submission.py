@@ -44,7 +44,7 @@ def main():
         shutil.copy2(original / name, runtime / name)
     shutil.copytree(vendor, output / 'converter-source', symlinks=True, ignore=ignore)
     shutil.copytree(materials, output / 'model-materials', symlinks=True, ignore=ignore)
-    for name in ('deploy.sh', 'deploy.py'):
+    for name in ('deploy.sh', 'deploy.py', 'rss-watch.py'):
         shutil.copy2(templates / name, output / name)
     docs = output / 'docs'
     docs.mkdir()

@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # 触发路径（扩展正则，匹配暂存文件路径）。
-PYTHON_PATHS='^(tools/|spacemit/bench/qemu-screen/predictor/freeze-sources\.py$|spacemit/bench/mtp-r3/|spacemit/bench/memory-bandwidth/|spacemit/bench/inference-placement/|spacemit/bench/long-prefill/|spacemit/bench/repeat-stability/|spacemit/bench/long-state/|spacemit/bench/final-default/|spacemit/models/tools/|spacemit/serve/cached-document-chat\.py$|spacemit/serve/decode-router/)'
+PYTHON_PATHS='^(tools/|spacemit/bench/qemu-screen/predictor/freeze-sources\.py$|spacemit/bench/mtp-r3/|spacemit/bench/memory-bandwidth/|spacemit/bench/inference-placement/|spacemit/bench/long-prefill/|spacemit/bench/repeat-stability/|spacemit/bench/long-state/|spacemit/bench/final-default/|spacemit/models/tools/|spacemit/final-release/|spacemit/serve/cached-document-chat\.py$|spacemit/serve/decode-router/)'
 DOC_PATHS='\.(md|tex|pdf)$|^\.gitignore$|^tools/check-docs\.py$|^tools/doc_links_baseline\.json$|^spacemit/reports/(raw|snapshots)/'
 SHELL_PATHS='^spacemit/final-release/[^/]*\.sh$'
 
@@ -36,6 +36,7 @@ stage_repeat() {
 stage_long_state() {
     local state_bench_root=${CI_STATE_BENCH_ROOT:-spacemit/bench}
     python3 -m unittest discover -s "$state_bench_root/long-state/tools" -p 'test_*.py' -v
+    python3 -m unittest discover -s spacemit/final-release -p 'test_*.py' -v
 }
 stage_python() {
     stage_memory

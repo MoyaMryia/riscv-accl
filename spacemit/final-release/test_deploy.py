@@ -50,6 +50,10 @@ class DeployTests(unittest.TestCase):
         args = json.loads((run / 'launch.json').read_text())
         self.assertEqual(args[args.index('--model') + 1], str(self.model))
         self.assertEqual((run / 'server.log').read_text(), 'fixture-server\n')
+        self.assertTrue((run / 'rss.jsonl').is_file(), '缺少 rss.jsonl')
+        summary = json.loads((run / 'rss-summary.json').read_text())
+        self.assertGreaterEqual(summary['samples'], 1)
+        self.assertIn('peak_rss_kib', summary)
         self.assertFalse((self.root / 'INJECTED').exists())
         self.assertEqual(set(args[::2]), {'--model', '--port', '--receipt'})
 

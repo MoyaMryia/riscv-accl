@@ -25,6 +25,9 @@ def plan(root, model, session, runs, spert=None, tcm=None, port=8080):
                  'build/bin/llama-server'):
         if not (runtime / name).is_file():
             raise ValueError('交付文件缺失：' + name)
+    watcher = Path(__file__).with_name('rss-watch.py')
+    if not watcher.is_file():
+        raise ValueError('交付文件缺失：rss-watch.py')
     run = runs.resolve() / session
     argv = ['bash', str(runtime / 'package/with-lock.sh'), sys.executable,
             str(runtime / 'package/start.py'), '--model', str(model),
@@ -32,11 +35,19 @@ def plan(root, model, session, runs, spert=None, tcm=None, port=8080):
     for name, value in (('--spert', spert), ('--tcm', tcm)):
         if value is not None:
             argv.extend((name, str(value.resolve(strict=True))))
-    shell = (shlex.join(argv) + ' > ' + shlex.quote(str(run / 'server.log')) + ' 2>&1; '
-             'deploy_status=$?; printf "%s\\n" "$deploy_status" > '
+    # 软控制：同一会话里记录驻留内存，不拦截启动，也不改变退出码。
+    # 先等记录器写出第一行，再启动服务器；等待有上限，缺少 python3 时不阻塞。
+    shell = ('python3 ' + shlex.quote(str(watcher)) + ' --directory ' + shlex.quote(str(run))
+             + ' > /dev/null 2>&1 & rss_pid=$!; rss_wait=0; while [ ! -s '
+             + shlex.quote(str(run / 'rss.jsonl')) + ' ] && [ "$rss_wait" -lt 100 ]; do '
+             'sleep 0.02; rss_wait=$((rss_wait + 1)); done; '
+             + shlex.join(argv) + ' > ' + shlex.quote(str(run / 'server.log')) + ' 2>&1; '
+             'deploy_status=$?; kill "$rss_pid" 2>/dev/null || true; '
+             'wait "$rss_pid" 2>/dev/null || true; printf "%s\\n" "$deploy_status" > '
              + shlex.quote(str(run / 'exit-status')) + '; exit "$deploy_status"')
     return {'bundle': str(root), 'model': str(model), 'session': session,
             'run': str(run), 'argv': argv, 'shell': shell,
+            'rss_watch': str(watcher), 'rss_interval_s': 5,
             'context': 12288, 'performance_flags': [],
             'lock': str(Path.home() / 'Projects/riscv-accl-bench-2026-09-27/document-quality-suite.lock')}
 
