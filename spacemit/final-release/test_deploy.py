@@ -57,6 +57,19 @@ class DeployTests(unittest.TestCase):
         self.assertFalse((self.root / 'INJECTED').exists())
         self.assertEqual(set(args[::2]), {'--model', '--port', '--receipt'})
 
+    def test_watcher_keeps_sampling_while_the_server_runs(self):
+        (self.package / 'start.py').write_text('import time\ntime.sleep(6.0)\n')
+        record = deploy.plan(self.root, self.model, 'test_session', self.runs)
+        run = Path(record['run'])
+        run.mkdir(parents=True)
+        result = subprocess.run(['bash', '-c', record['shell']], cwd=self.root)
+        self.assertEqual(result.returncode, 0)
+        rows = [json.loads(line) for line in (run / 'rss.jsonl').read_text().splitlines() if line.strip()]
+        self.assertGreaterEqual(len(rows), 2, '采样次数不足')  # 间隔 5 s，运行 6 s
+        summary = json.loads((run / 'rss-summary.json').read_text())
+        self.assertEqual(summary['samples'], len(rows))
+        self.assertGreaterEqual(summary['peak_at_s'] or 0, 0)
+
     def test_rejects_invalid_port_or_session(self):
         for port in (0, 65536):
             with self.assertRaises(ValueError):
