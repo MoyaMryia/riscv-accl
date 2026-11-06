@@ -895,6 +895,17 @@ section 5.1 keep the frozen performance numbers.
   load on K1 and answer \nolinkurl{Paris}; the 2B request takes 4.1 s
   and the 4B request 8.4 s
   (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-06-official-load-results.md}{report}).
+\item
+  Model source: both Unsloth release pages declare
+  \nolinkurl{base_model} as \nolinkurl{Qwen/Qwen3.5-2B} and
+  \nolinkurl{Qwen/Qwen3.5-4B} in their metadata, and the delivered
+  inputs match a fixed public revision.
+\item
+  Dependency access: both vendor runtime libraries come from the
+  \nolinkurl{spacemit-com/spine-runtime} releases, and the archive and
+  member SHA-256 values are compared
+  (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/final-release/DEPENDENCIES.md}{runtime
+  dependencies}).
 \end{itemize}
 
 \hypertarget{scope}{%
@@ -922,20 +933,17 @@ tested board has 16 GB of RAM.
   the final comparison measures the whole version. Release condition:
   disable one path at a time on the same r3 binary and measure pairs.
 \item
-  Pending: the revision mapping from the two Unsloth input files of the
-  delivered GGUFs to the official checkpoints. Blocker: the Unsloth
-  release does not state the official revision mapping. Release
-  condition: obtain that mapping.
-\item
-  Pending: a unified public download archive for the exact dependencies.
-  Blocker: the vendor runtime libraries are not in the package. Release
-  condition: publish the exact runtime files with their SHA-256 values.
-  Peak memory is measured on the 16 GB board: peak RSS is 2471, 2569,
-  and 2767 MiB for 2B at 8192, 16384, and 32768 inputs, and 5342, 5601,
-  and 6118 MiB for 4B; the lowest available memory over all requests is
-  11.1 GiB. An 8 GB device is not a contest requirement
-  (\nolinkurl{Requirements.md} line 10), and this release reports no
-  result for that capacity.
+  Pending: a revision-level mapping from the delivered GGUFs to the
+  official checkpoints. Blocker: the Unsloth release states
+  \nolinkurl{base_model: Qwen/Qwen3.5-2B} (4B likewise) in its metadata
+  but gives no official commit id. Release condition: obtain that commit
+  id, or rebuild the delivered path from the official revision with the
+  same scripts and compare tensors. Peak memory is measured on the 16 GB
+  board: peak RSS is 2471, 2569, and 2767 MiB for 2B at 8192, 16384, and
+  32768 inputs, and 5342, 5601, and 6118 MiB for 4B; the lowest
+  available memory over all requests is 11.1 GiB. An 8 GB device is not
+  a contest requirement (\nolinkurl{Requirements.md} line 10), and this
+  release reports no result for that capacity.
 \end{itemize}
 
 \clearpage

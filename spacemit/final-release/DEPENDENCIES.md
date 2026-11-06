@@ -11,8 +11,7 @@
 
 本包保留本项目生成的动态库。
 本包不分发厂商编译器、SPERT 或 TCM 用户态库。
-当前没有补齐这些依赖的统一公开下载归档。
-独立取得确切依赖仍是交付限制。
+
 不同依赖版本必须单独构建和验证。
 
 | 设置 | 用途 | 默认路径 |
@@ -25,6 +24,27 @@
 这些设置指定依赖位置，不选择优化配置。
 启动入口也可以接收 `--spert` 和 `--tcm`。
 归档迁移后必须重新核对动态库解析路径。
+
+## 公开获取
+
+下列发布包与已测运行库逐字节一致（2026-11-06 核对）。
+
+| 发布包 | 版本 | 字节 | 归档 SHA-256 | 包含已测文件 |
+| --- | --- | ---: | --- | --- |
+| `spine-runtime.riscv64.0.6.2.tar.gz` | 0.6.2 | 77,580 | `fc062cc83a49c98011976fa9620739841c74a619379785172d0f8959df65be47` | `lib/libspert.so.0.6.2` |
+| `spacemit-tcm_3.0.1_riscv64.deb` | 3.0.1 | 29,794 | `9c6a9c0e0daf3aee501fd791cb3ce0e1f7c00a66a1f84b9843aeb9bfea97cfd2` | `usr/lib/libspine_tcm.so.3.0.1` |
+
+下载地址：
+
+- `https://github.com/spacemit-com/spine-runtime/releases/download/0.6.2/spine-runtime.riscv64.0.6.2.tar.gz`
+- `https://github.com/spacemit-com/spine-runtime/releases/download/0.6.0/spacemit-tcm_3.0.1_riscv64.deb`
+
+TCM 用户态库随 0.6.0 的发布包提供，SPERT 使用 0.6.2 发布包。
+解包得到的运行库散列与上表“运行库”一节相同。
+核对脚本与期望值见 `reports` 侧的原始记录：先运行
+`python3 verify-dependencies.py --check <下载目录>`，再运行
+`--record runtime/build/build-receipt.json`。
+两者都以 `expected.json` 为唯一定义。
 
 ## 模型
 
