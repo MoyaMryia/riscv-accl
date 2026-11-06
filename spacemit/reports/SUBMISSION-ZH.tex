@@ -99,7 +99,7 @@
 \end{titlepage}
 {\small\tableofcontents}
 \clearpage
-性能证据截止：2026-10-16，Asia/Singapore。后续验收记录更新：2026-10-22。
+性能证据截止：2026-10-16，Asia/Singapore。后续验收记录更新：2026-11-06。
 
 \hypertarget{ux6458ux8981}{%
 \section{摘要}\label{ux6458ux8981}}
@@ -251,13 +251,14 @@ Release，IME1 开，OpenMP 关，Native 关，ZBA 开，repack 关，CPU
 \end{longtable}
 
 赛题要求的基座名称为 \nolinkurl{Qwen3.5-2B-Instruct} 和
-\nolinkurl{Qwen3.5-4B-Instruct}。 交付文件来自官方仓库
-\nolinkurl{Qwen/Qwen3.5-2B} 的修订
+\nolinkurl{Qwen3.5-4B-Instruct}。 交付的两个 GGUF 由 Unsloth
+发布的同名文件加工；输入文件散列与固定公开修订一致。 2026-10-21
+从官方仓库 \nolinkurl{Qwen/Qwen3.5-2B} 修订
 \texttt{15852e8c\allowbreak{}16360a2f\allowbreak{}ea060d61\allowbreak{}5a32b452\allowbreak{}70f8a8fc}
-和 \nolinkurl{Qwen/Qwen3.5-4B} 的修订
-\texttt{851bf6e8\allowbreak{}06efd8d0\allowbreak{}a36b00dd\allowbreak{}f55e13cc\allowbreak{}b7b8cd0a}。
-官方元数据把这两个仓库标为后训练产品。
-身份记录见\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/models/official-source-lock.json}{官方输入锁}。
+与 \nolinkurl{Qwen/Qwen3.5-4B} 修订
+\texttt{851bf6e8\allowbreak{}06efd8d0\allowbreak{}a36b00dd\allowbreak{}f55e13cc\allowbreak{}b7b8cd0a}
+另行完成转换、量化与打包，产物与交付文件逐字节不同。
+身份记录见\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/models/official-source-lock.json}{官方输入锁}与\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-21-official-conversion.md}{加工报告}。
 
 两个模型文件均为 Q4\_0 权重和 Q4\_0 嵌入。 文件名含
 MTP，表示文件带有草稿张量；本版使用直接解码。
@@ -625,6 +626,11 @@ r3 上按相对质量门槛和分类速度门槛重新测试 MTP。
   待验证：宽 RVV、route 3、B1-r2 和 C1
   各自的贡献。阻塞：最终对照只比较整体版本。解除条件：在同一 r3
   二进制上逐项关闭并配对测量。
+\item
+  待验证：交付 GGUF 的两个 Unsloth
+  输入文件到官方检查点的对应。阻塞：Unsloth
+  发布文件未附官方修订映射。解除条件：取得该映射，或在 K1 上加载
+  2026-10-21 官方产物并执行同一组检查。
 \item
   待验证：确切依赖的统一公开下载归档。阻塞：厂商运行库不在交付包中。解除条件：发布确切运行库文件及其
   SHA-256。

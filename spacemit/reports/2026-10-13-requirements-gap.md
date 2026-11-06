@@ -1,6 +1,7 @@
 # 现行要求逐项缺口报告
 
 核对日期：2026-10-13，Asia/Singapore。
+本文是 2026-10-13 的快照。现行状态见[综合报告第 1 节](SUBMISSION-ZH.md)与[结果索引](RESULTS.md)。
 唯一验收依据为根目录 [Requirements.md](../../Requirements.md)。
 本次依据文件的 SHA-256 为 `f3603d78619839ad54a66199d4d735a9a4906c23e915ebf92ccb615854d24b97`。
 本报告接续 [10 月 12 日核对](2026-10-12-current-requirements-gap.md)。

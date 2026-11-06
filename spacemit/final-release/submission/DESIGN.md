@@ -18,6 +18,12 @@
 | C1 状态卷积 | `src/models/spine-k1-ssm-conv.h`、`ggml/src/ggml-cpu/spine-k1-ssm-kernel.h` | 调整状态卷积路径；保持状态与重置语义并检查回退。 |
 | 固化默认配置 | `common/arg.cpp`、`common/common.h`、`tools/server/server-context.cpp` | 固定四线程、批大小 32、上下文 12288、单槽及 F16 缓存。 |
 
+上表各项的来源边界如下。
+宽 RVV 注意力与 IME1 矩阵内核由厂商源码提供；本项目把宽 RVV 路径改为默认启用，并完成数值与性能验证。
+IME route 3 是项目新增的分派策略，作用于厂商已有的矩阵内核。
+B1-r2、C1 与固化默认值是项目新增代码。
+本项目没有替换厂商的注意力或状态基础实现。
+
 默认候选掩码为 3，启用 B1-r2 与 C1。
 C2-r2 代码保留但默认关闭。
 选型对两个模型、预填充和解码等权。
@@ -70,7 +76,8 @@ IME 标量调度候选因初筛失败而排除。
 本发布没有实现 GPU 加速、KV 压缩或分页内存收益。
 模型缓冲区的 TCM 映射核验见[TCM 调查报告](../../reports/2026-10-16-final-release-tcm.md)。
 旧独立硬件测试结果的范围见[交付说明](../README.md)适用范围。
-长状态与重复稳定性的未决项见[交付说明](../README.md)适用范围。
+长状态的未决项见[交付说明](../README.md)适用范围。
+重复稳定性的结果见[重复稳定性报告](../../reports/2026-11-06-repeat-stability-results.md)。
 
 ## TCM 用户态工具与当前路径
 

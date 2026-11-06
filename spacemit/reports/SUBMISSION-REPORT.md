@@ -1,6 +1,6 @@
 # Qwen3.5 inference on the SpaceMiT K1
 
-**Performance evidence cutoff: October 16, 2026, Asia/Singapore. Later acceptance update: October 22, 2026**
+**Performance evidence cutoff: October 16, 2026, Asia/Singapore. Later acceptance update: November 6, 2026**
 
 ## Abstract
 
@@ -77,9 +77,9 @@ No device permission or system change forms part of this campaign.
 | Build | Release, IME1 enabled, OpenMP disabled, Native disabled, ZBA enabled, repack disabled, CPU backend |
 
 The required base models are `Qwen3.5-2B-Instruct` and `Qwen3.5-4B-Instruct`.
-The delivered files come from the official `Qwen/Qwen3.5-2B` revision `15852e8c16360a2fea060d615a32b45270f8a8fc` and `Qwen/Qwen3.5-4B` revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`.
-Official metadata marks both repositories as post-trained products.
-Identity records are in the [official input lock](../models/official-source-lock.json).
+The delivered GGUFs were processed from the same-named Unsloth files, and their input hashes match a fixed public revision.
+On 2026-10-21 the official checkpoints `Qwen/Qwen3.5-2B` revision `15852e8c16360a2fea060d615a32b45270f8a8fc` and `Qwen/Qwen3.5-4B` revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a` were converted, quantized, and packaged apart, and those artifacts differ byte for byte from the delivered files.
+Identity records are in the [official input lock](../models/official-source-lock.json) and the [conversion report](2026-10-21-official-conversion.md).
 
 The two model files use Q4_0 weights and Q4_0 embeddings.
 Their names contain MTP tensors, but this release uses direct decode.
@@ -283,7 +283,7 @@ It includes complete production source and binaries, a fixed clean converter tre
 The same production binaries retain the original verified hashes.
 The new entry creates tmux and acquires the fixed common lock before the server starts.
 Both model launches pass identity, actual-default, lock, and health checks without an inference request.
-The conversion scripts are included; the Scope section lists the full official conversion as an open item.
+The conversion scripts are included; the conversion of both official checkpoints is recorded in the [conversion report](2026-10-21-official-conversion.md).
 
 ```sh
 bash deploy.sh /absolute/path/to/model.gguf
@@ -347,5 +347,6 @@ The tested board has 16 GB of RAM.
 
 - Pending: long state correctness. Blocker: r3 has no long state check. Release condition: run a long state check on r3 and record it apart from the natural long-context answers.
 - Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker: the final comparison measures the whole version. Release condition: disable one path at a time on the same r3 binary and measure pairs.
+- Pending: the mapping from the two Unsloth input files of the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release does not state the official revision mapping. Release condition: obtain that mapping, or load the 2026-10-21 official artifacts on K1 and complete the same checks.
 - Pending: a unified public download archive for the exact dependencies. Blocker: the vendor runtime libraries are not in the package. Release condition: publish the exact runtime files with their SHA-256 values.
 - Pending: operation on an 8 GB device. Blocker: no 8 GB board was tested. Release condition: run the capacity protocol on an 8 GB board.

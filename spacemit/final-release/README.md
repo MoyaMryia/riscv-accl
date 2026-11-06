@@ -10,6 +10,7 @@
 补测收据、两模型新入口检查和报告均随包保存。
 最终归档与解压核验身份见本目录的 `committee-receipt.json`。
 2026-10-22 同步后的成果包归档身份见[package-receipt.json](package-receipt.json)。
+该归档已按[归档清理记录](../../lab/README.md)删除；当前上传包身份见 `lab/portal-upload-20261106-r3/SHA256SUMS`。
 本目录原有 r3 元数据与原归档身份仍保留。
 
 已验证版本为 `k1-final-20261013-r3`。

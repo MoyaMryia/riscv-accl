@@ -47,7 +47,7 @@ def sha(path):
 
 
 def package_text(text, destination):
-    prefix = '' if destination == 'README.md' else '../'
+    prefix = '' if destination in ('README.md', 'SUBMISSION-CHECKLIST.md') else '../'
     text = text.replace('(../../reports/', f'({prefix}reports/')
     text = text.replace('(../../tcm/README.md)', f'({prefix}tcm/README.md)'
                         if prefix else '(tools/tcm/README.md)')

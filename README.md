@@ -29,6 +29,7 @@ GGUF 是当前推理引擎读取的模型文件格式。
 已验证：[v2 完整多轮测量](spacemit/reports/2026-10-21-fixed-multi-turn-v2-results.md)完成 48 轮请求与独立人工复核。
 用户接受测得的现有质量并保留已知错误，决定见[交付接受记录](spacemit/reports/2026-10-21-fixed-multi-turn-v2-results.md#6-交付接受决定)。
 已验证：[长上下文自然回答](spacemit/reports/2026-10-22-long-context-natural-results.md)完成两个模型的短、16k、32k 档位验证，12 个回答全部正确。
+已验证：[长输入重复稳定性](spacemit/reports/2026-11-06-repeat-stability-results.md)完成 10 次请求，每模型每形状 3 次最终臂记录，退出码 0。
 
 | 任务 | 可用入口 |
 | --- | --- |

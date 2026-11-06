@@ -1,6 +1,6 @@
 # 版本、结果与证据索引
 
-核对日期：2026-10-22，Asia/Singapore。
+核对日期：2026-11-06，Asia/Singapore。
 要求依据为 [Requirements.md](../../Requirements.md)。
 本索引连接已有报告与原始记录，不产生新性能测量。
 RVV 表示 RISC-V 向量扩展。

@@ -101,7 +101,7 @@ Long-input results have one pair per model. Formal acceptance gaps remain.\par
 {\small\tableofcontents}
 \clearpage
 \textbf{Performance evidence cutoff: October 16, 2026, Asia/Singapore.
-Later acceptance update: October 22, 2026}
+Later acceptance update: November 6, 2026}
 
 \hypertarget{abstract}{%
 \section{Abstract}\label{abstract}}
@@ -450,15 +450,20 @@ repack disabled, CPU backend\strut
 \end{longtable}
 
 The required base models are \nolinkurl{Qwen3.5-2B-Instruct} and
-\nolinkurl{Qwen3.5-4B-Instruct}. The delivered files come from the
-official \nolinkurl{Qwen/Qwen3.5-2B} revision
+\nolinkurl{Qwen3.5-4B-Instruct}. The delivered GGUFs were processed from
+the same-named Unsloth files, and their input hashes match a fixed
+public revision. On 2026-10-21 the official checkpoints
+\nolinkurl{Qwen/Qwen3.5-2B} revision
 \texttt{15852e8c\allowbreak{}16360a2f\allowbreak{}ea060d61\allowbreak{}5a32b452\allowbreak{}70f8a8fc}
 and \nolinkurl{Qwen/Qwen3.5-4B} revision
-\texttt{851bf6e8\allowbreak{}06efd8d0\allowbreak{}a36b00dd\allowbreak{}f55e13cc\allowbreak{}b7b8cd0a}.
-Official metadata marks both repositories as post-trained products.
-Identity records are in the
+\texttt{851bf6e8\allowbreak{}06efd8d0\allowbreak{}a36b00dd\allowbreak{}f55e13cc\allowbreak{}b7b8cd0a}
+were converted, quantized, and packaged apart, and those artifacts
+differ byte for byte from the delivered files. Identity records are in
+the
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/models/official-source-lock.json}{official
-input lock}.
+input lock} and the
+\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-21-official-conversion.md}{conversion
+report}.
 
 The two model files use Q4\_0 weights and Q4\_0 embeddings. Their names
 contain MTP tensors, but this release uses direct decode. The package
@@ -777,8 +782,10 @@ The same production binaries retain the original verified hashes. The
 new entry creates tmux and acquires the fixed common lock before the
 server starts. Both model launches pass identity, actual-default, lock,
 and health checks without an inference request. The conversion scripts
-are included; the Scope section lists the full official conversion as an
-open item.
+are included; the conversion of both official checkpoints is recorded in
+the
+\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-21-official-conversion.md}{conversion
+report}.
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -900,6 +907,12 @@ tested board has 16 GB of RAM.
   Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker:
   the final comparison measures the whole version. Release condition:
   disable one path at a time on the same r3 binary and measure pairs.
+\item
+  Pending: the mapping from the two Unsloth input files of the delivered
+  GGUFs to the official checkpoints. Blocker: the Unsloth release does
+  not state the official revision mapping. Release condition: obtain
+  that mapping, or load the 2026-10-21 official artifacts on K1 and
+  complete the same checks.
 \item
   Pending: a unified public download archive for the exact dependencies.
   Blocker: the vendor runtime libraries are not in the package. Release
