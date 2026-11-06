@@ -14,6 +14,12 @@ the base and the patch-order instructions of each experiment.
 
 | Experiment | Present interpretation |
 | --- | --- |
+| [Repeat stability](2026-11-05-repeat-stability.md) | [Completed](../reports/2026-11-06-repeat-stability-results.md): 10 requests pass, exit status 0, and each model and shape holds three final-arm records. |
+| [Long-prefill profile](2026-11-03-long-prefill-profile.md) | Protocol frozen. The 2B 128-token smoke check passes with exit status 0. The four-call matrix did not start. |
+| [Inference placement](2026-10-31-inference-placement.md) | [Completed](../reports/2026-10-31-inference-placement-results.md): two batches pass 40 of 40 calls. No placement arm beats the default by 3%. |
+| [Inference bandwidth handoff](2026-10-31-inference-bandwidth-handoff.md) | Measurement handoff for the placement and bandwidth batches. |
+| [Memory bandwidth](2026-10-30-memory-bandwidth.md) | [Completed](../reports/2026-10-31-memory-bandwidth-results.md): 210 read samples pass. |
+| [Shared memory bandwidth](2026-10-30-memory-bandwidth-shared.md) | [Completed](../reports/2026-10-31-memory-bandwidth-results.md): two-core shared reads reach 8.28-8.30 GB/s. |
 | [Natural long-context answers](2026-10-21-long-context-natural.md) | [Completed](../reports/2026-10-22-long-context-natural-results.md): all 12 requests stop naturally and match independent references. Uses the existing r3 binaries and models. |
 | [Fixed multi-turn v2](2026-10-21-fixed-multi-turn-v2.md) | Implements per-turn correctness and format warnings. The [gate audit](../reports/2026-10-21-local-multi-turn-gate-audit.md) preserves the prior failures. |
 | [IME scalar schedule](2026-10-13-ime-scalar-schedule-r1-protocol.md) | [Completed screen](../reports/2026-10-13-k1-live-inspect-and-scalar-schedule.md): 288 exact native cases pass. All eight performance cells fail advancement. Model timing does not run. |

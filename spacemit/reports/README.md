@@ -5,6 +5,7 @@ Document check: October 22, 2026, Asia/Singapore.
 Use the [topic index](TOPICS.md) to find a report by theme.
 Archived material and in-place historical material are in the [archive inventory](../../archive/README.md).
 
+- [Repeat stability results](2026-11-06-repeat-stability-results.md): all 10 requests pass with exit status 0. Each model and shape has three final-arm records. The largest-to-smallest request time ratio is 1.005 to 1.017.
 - [Memory bandwidth results](2026-10-31-memory-bandwidth-results.md): 210 read samples pass. Two cores in separate clusters reach 8.28–8.30 GB/s. The two batches retain eight failed calls.
 - [Inference placement results](2026-10-31-inference-placement-results.md): two batches pass 40 of 40 calls. No placement arm beats the default by 3%. The runtime pins four worker threads to CPU 0-3, so CPU 0-3 confinement and CPU 0 pinning lose 45% and 50%. The DDR counter has no verified byte scale.
 - [Natural long-context results](2026-10-22-long-context-natural-results.md): all 12 requests complete with correct answers. The 4B 32k TTFT is 8942.772–9025.844 s.

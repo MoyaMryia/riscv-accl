@@ -50,7 +50,8 @@ The [gap report](2026-10-13-requirements-gap.md) retains the complete requiremen
 | Verified | Conversion, quantization, and packaging of both official checkpoints; new products and historical GGUF files have separate records |
 | Verified | Fixed multi-turn v2 with 48 requests and independent review; 15/24 correct for 2B and 19/24 for 4B, and the user accepted the measured quality |
 | Verified | Natural long context: all 12 answers correct at short, 16k, and 32k inputs |
-| Pending | Long state correctness and repeat stability at 8192, 16384, and 32768 inputs |
+| Verified | Repeat stability at 8192, 16384, and 32768 inputs: three final-arm records per model and shape, and all 10 requests pass |
+| Pending | Long state correctness |
 | Not implemented in this release | GPU acceleration, KV compression, and memory reduction through page allocation |
 
 No external competition submission is recorded.
@@ -333,18 +334,18 @@ Section 5 and section 5.1 keep the frozen performance numbers.
 - Fixed multi-turn v1: 32 of 48 planned turns complete with exit status 2; six conversations pass and six fail ([report](2026-10-21-fixed-multi-turn-results.md)).
 - Natural long context: all 12 answers correct at short, 16k, and 32k inputs ([report](2026-10-22-long-context-natural-results.md)).
 - MTP docstring rule: the prompt-only rule gives a 3.48% net time gain with a 1.30% to 5.10% family-cluster interval ([report](2026-10-21-2b-mtp-docstring-rule-validation.md)).
+- Long-input repeat stability: all 10 requests pass with exit status 0, and the largest-to-smallest request time ratio per shape is 1.005 to 1.017 ([report](2026-11-06-repeat-stability-results.md)).
 
 ## Scope
 
 Configuration: MUSE-Pi-Pro, K1/X60, nominal 16 GB RAM, version `k1-final-20261013-r3`, 4 threads, batch 32, F16 K/V, one slot.
-Samples: 512 and 2048 inputs have three pairs per shape; 8192 and 32768 inputs have one pair per model; 16384 inputs have two pairs per model.
+Samples: 512 and 2048 inputs have three pairs per shape; 8192, 16384, and 32768 inputs have three final-arm records per model.
 The natural-answer check uses one Unicode code task per model and arm.
 The default is the balanced choice of the frozen search space.
 The overall comparison does not separate the contribution of each adopted path.
 The tested board has 16 GB of RAM.
 
-- Pending: repeat stability at 8192, 16384, and 32768 inputs. Blocker: these shapes have one or two pairs. Release condition: measure at least three pairs per shape.
-- Pending: long state correctness. Blocker: no long-state check runs on r3. Release condition: run a long-state check on r3 and report it separately from natural long answers.
+- Pending: long state correctness. Blocker: r3 has no long state check. Release condition: run a long state check on r3 and record it apart from the natural long-context answers.
 - Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker: the final comparison measures the whole version. Release condition: disable one path at a time on the same r3 binary and measure pairs.
 - Pending: a unified public download archive for the exact dependencies. Blocker: the vendor runtime libraries are not in the package. Release condition: publish the exact runtime files with their SHA-256 values.
 - Pending: operation on an 8 GB device. Blocker: no 8 GB board was tested. Release condition: run the capacity protocol on an 8 GB board.
