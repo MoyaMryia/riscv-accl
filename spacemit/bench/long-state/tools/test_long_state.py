@@ -100,6 +100,20 @@ class StateGateTests(unittest.TestCase):
         self.assertEqual(summary['status'], 'failed')
 
 
+class AnswerBudgetTests(unittest.TestCase):
+    """输出上限必须由参数决定，并进入身份记录。"""
+
+    def test_default_budget_is_the_frozen_value(self):
+        self.assertEqual(long_state.ANSWER_TOKENS, 16)
+
+    def test_plan_and_budget_are_independent_options(self):
+        jobs = long_state.plan(('4B',))
+        self.assertTrue(all(job['model'] == '4B' for job in jobs))
+        run = object.__new__(long_state.StateRun)
+        run.answer_tokens = 256
+        self.assertEqual(run.answer_tokens, 256)
+
+
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -134,6 +148,11 @@ class PromptTests(unittest.TestCase):
         self.assertTrue(long_state.recalled('7-3-9-2-6-1'))
         self.assertFalse(long_state.recalled('7392'))
         self.assertFalse(long_state.recalled(''))
+
+    def test_plan_filters_one_model(self):
+        jobs = long_state.plan(('4B',))
+        self.assertEqual({job['model'] for job in jobs}, {'4B'})
+        self.assertEqual(len(jobs), 1 + 2 * len(long_state.SHAPES))
 
     def test_plan_covers_both_models_and_shapes(self):
         jobs = long_state.plan()

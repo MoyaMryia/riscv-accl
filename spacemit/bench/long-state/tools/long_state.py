@@ -35,10 +35,10 @@ REQUEST_ERRORS = (RuntimeError, ValueError, TimeoutError, ConnectionError,
                   OSError, json.JSONDecodeError)
 
 
-def plan():
+def plan(models=('2B', '4B')):
     jobs = [dict(kind='reference', model=m, input_tokens=REFERENCE_SHAPE, context=REFERENCE_CONTEXT)
-        for m in ('2B', '4B')]
-    for model in ('2B', '4B'):
+        for m in models]
+    for model in models:
         for length in SHAPES:
             jobs.append(dict(kind='single', model=model, input_tokens=length, context=CONTEXT[length]))
             jobs.append(dict(kind='chunked', model=model, input_tokens=length, context=CONTEXT[length]))
@@ -74,6 +74,7 @@ class StateRun:
         self.root.mkdir(parents=True, exist_ok=args.resume)
         self.summary = dict(status='running', planned=len(jobs), completed=[], failed=[], skipped=[])
         self.models = {n: args.models / item[0] for n, item in common.MODELS.items()}
+        self.answer_tokens = args.answer_tokens
         self.binary = args.original / 'final-r3/build/bin/llama-server'
         self.prompts = {}
 
@@ -105,7 +106,7 @@ class StateRun:
             models=models,
             tools={p.name: common.sha(p) for p in sorted(Path(__file__).parent.iterdir()) if p.is_file()},
             protocol_sha256=common.sha(Path(__file__).parent.parent / 'PROTOCOL.md'),
-            plan=self.jobs, context=CONTEXT, code=CODE)
+            plan=self.jobs, context=CONTEXT, code=CODE, answer_tokens=self.answer_tokens)
         pinfile = self.root / 'identity.json'
         if pinfile.exists():
             common.require(json.loads(pinfile.read_text())['inputs'] == json.loads(json.dumps(self.pins)),
@@ -146,7 +147,7 @@ class StateRun:
         with srv.running(folder=folder / 'server', binary=self.binary, model=self.models[model],
                 context=job['context'], port=self.a.port, spert=self.a.spert, tcm=self.a.tcm) as server:
             prompt = self.prompt_for(model, length, server.url)['prompt']
-            base = dict(prompt=prompt, n_predict=ANSWER_TOKENS, temperature=0, seed=42,
+            base = dict(prompt=prompt, n_predict=self.answer_tokens, temperature=0, seed=42,
                 stream=True, ignore_eos=False, return_tokens=True, id_slot=0)
             if kind == 'chunked':
                 half = length // 2
@@ -258,9 +259,16 @@ if __name__ == '__main__':
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--port', type=int, default=18444)
     parser.add_argument('--resume', action='store_true')
-    parser.add_argument('--smoke', action='store_true', help='只运行两次参考形状请求')
+    parser.add_argument('--smoke', action='store_true', help='只运行参考形状请求')
+    parser.add_argument('--answer-tokens', type=int, default=ANSWER_TOKENS, help='每个请求的输出上限')
+    parser.add_argument('--models', default='2B,4B', help='逗号分隔的模型列表')
     args = parser.parse_args()
     for name in ('original', 'output', 'models', 'spert', 'tcm'):
         setattr(args, name, getattr(args, name).resolve())
-    jobs = [job for job in plan() if job['kind'] == 'reference'] if args.smoke else plan()
+    models = tuple(name.strip() for name in args.models.split(',') if name.strip())
+    common.require(all(name in common.MODELS for name in models), 'unknown model name')
+    common.require(args.answer_tokens > 0, 'answer budget must be positive')
+    jobs = plan(models)
+    if args.smoke:
+        jobs = [job for job in jobs if job['kind'] == 'reference']
     raise SystemExit(StateRun(args, jobs).run())
