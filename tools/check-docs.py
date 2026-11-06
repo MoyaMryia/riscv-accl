@@ -372,7 +372,9 @@ def main(argv=None):
         (out / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1) + '\n')
         (out / 'frozen.json').write_text(json.dumps(frozen, ensure_ascii=False, indent=1) + '\n')
         (out / 'exit-status').write_text(('1' if failed else '0') + '\n')
-    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    shown = dict(summary)
+    shown['frozen'] = {key: value for key, value in summary['frozen'].items() if key != 'additions'}
+    print(json.dumps(shown, ensure_ascii=False, indent=1))
     for item in new:
         print(f"new: {item[0]} | {item[1]} | {item[2]}", file=sys.stderr)
     for item in fixed:
