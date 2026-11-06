@@ -372,6 +372,13 @@ and 16384 inputs, and the 2B chunked continuation matches the single
 pass token for token\strut
 \end{minipage}\tabularnewline
 \begin{minipage}[t]{0.47\columnwidth}\raggedright
+Verified\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+Per-path contribution: disabling wide RVV raises request time by 2.03x
+to 2.67x, and disabling route 3, C1, and B1-r2 adds 7.5\%-8.3\%,
+4.4\%-5.7\%, and 2.6\%-2.7\%\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
 Not implemented in this release\strut
 \end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
 GPU acceleration, KV compression, and memory reduction through page
@@ -906,6 +913,12 @@ section 5.1 keep the frozen performance numbers.
   member SHA-256 values are compared
   (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/final-release/DEPENDENCIES.md}{runtime
   dependencies}).
+\item
+  Per-path contribution: each adopted path is disabled alone on the same
+  r3 binary. Disabling wide RVV raises request time by 2.03x to 2.67x;
+  disabling route 3, C1, and B1-r2 adds 7.5\%-8.3\%, 4.4\%-5.7\%, and
+  2.6\%-2.7\%; disabling B1-r2 drops decode throughput to 0.60x-0.70x
+  (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-07-ablation-results.md}{report}).
 \end{itemize}
 
 \hypertarget{scope}{%
@@ -928,10 +941,6 @@ tested board has 16 GB of RAM.
   157, and the first 156 tokens match. Release condition: fix
   reuse-state restore for hybrid models in the framework, or recompute
   the affected state after reuse and repeat the shape.
-\item
-  Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker:
-  the final comparison measures the whole version. Release condition:
-  disable one path at a time on the same r3 binary and measure pairs.
 \item
   Pending: a revision-level mapping from the delivered GGUFs to the
   official checkpoints. Blocker: the Unsloth release states

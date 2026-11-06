@@ -1,0 +1,169 @@
+{
+  "inputs": {
+    "build": {
+      "binaries": {
+        "libggml-base.so": "6340f3e1104ee2ff2fb49bfddec10b9d86aabd5f6ea84d6553f9119c1de2ee52",
+        "libggml-base.so.0": "6340f3e1104ee2ff2fb49bfddec10b9d86aabd5f6ea84d6553f9119c1de2ee52",
+        "libggml-base.so.0.16.0": "6340f3e1104ee2ff2fb49bfddec10b9d86aabd5f6ea84d6553f9119c1de2ee52",
+        "libggml-cpu.so": "04ef807cbc43a84de0750e46ee69abf520c85123b7c93fe493e7d573e042c84d",
+        "libggml-cpu.so.0": "04ef807cbc43a84de0750e46ee69abf520c85123b7c93fe493e7d573e042c84d",
+        "libggml-cpu.so.0.16.0": "04ef807cbc43a84de0750e46ee69abf520c85123b7c93fe493e7d573e042c84d",
+        "libggml.so": "b759e434ca1185e012266959ed5276e5fc500172232a5b598afb65b0bd96a0fb",
+        "libggml.so.0": "b759e434ca1185e012266959ed5276e5fc500172232a5b598afb65b0bd96a0fb",
+        "libggml.so.0.16.0": "b759e434ca1185e012266959ed5276e5fc500172232a5b598afb65b0bd96a0fb",
+        "libllama-bench-impl.so": "26f9483f88304a6fab226270ab6aeaace3d6d8471b16e5da08c414f7fd0078b8",
+        "libllama-common.so": "b3a8eb4d685e1fcd01d7cd3e11b7c462b2201a40ce0bd7c8da20589b20e1d3db",
+        "libllama-common.so.0": "b3a8eb4d685e1fcd01d7cd3e11b7c462b2201a40ce0bd7c8da20589b20e1d3db",
+        "libllama-common.so.0.0.0": "b3a8eb4d685e1fcd01d7cd3e11b7c462b2201a40ce0bd7c8da20589b20e1d3db",
+        "libllama-server-impl.so": "096c1eb10336904fdb223ab3f7fef7e149df3801eff66800caab605147ec7653",
+        "libllama.so": "ab5c11cde6156e1b693cd8bb46e828a855b6c8b432699fc7251e73334299bd4c",
+        "libllama.so.0": "ab5c11cde6156e1b693cd8bb46e828a855b6c8b432699fc7251e73334299bd4c",
+        "libllama.so.0.0.0": "ab5c11cde6156e1b693cd8bb46e828a855b6c8b432699fc7251e73334299bd4c",
+        "libmtmd.so": "3eadfafbe80b430539161c5dd09cdf271e3e003aed15b6e080a6d86fc7f3ce32",
+        "libmtmd.so.0": "3eadfafbe80b430539161c5dd09cdf271e3e003aed15b6e080a6d86fc7f3ce32",
+        "libmtmd.so.0.0.0": "3eadfafbe80b430539161c5dd09cdf271e3e003aed15b6e080a6d86fc7f3ce32",
+        "llama-bench": "2a5b900b72b28b11b05b2fab3f8e18035da37a80da0ef67b459145b9b42cf6f7",
+        "llama-server": "f254f174919c0a97ef34366f116705f6d22574cab4c2bfc39928c0d315b5bfbd",
+        "test-attention": "46040e1f607b428f41ff6ec1d925c8a8a594caa080441b1a9a7a30fb87bf5050",
+        "test-default-state": "1a4cf522d2cb26e27d410277713bf587449a9215518b2819769eec2254daa8e1",
+        "test-gdn": "022bd5d8fed4e72ad75c7ee29081ab88e69c5a34762023c394bf8df69388268a",
+        "test-route": "b62b71e9d932638423642bb146a31853f1833f9c514328b4b0efab69c4b2ba4b",
+        "test-ssm": "aba1ee66bd5fe965fcd885a6f1e77b2fd894cf0fa16e67833bf9d7123008bab8",
+        "test-state": "0d9a4f5a32a6b92f954fbfa1e0ec29c7d5a06d4f3ce9d55d57220ba841d97a2a"
+      },
+      "receipt_sha256": "4e97c01b3c00cc60258dcf3b8d23ab9d360dfd0e143c6790acd76ce5d88a6d87"
+    },
+    "models": {
+      "2B": {
+        "path": "/home/moyamryia/Projects/spacemit-llama/models/Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+        "sha256": "56f0ddd90dfa0e2456af6cb4718ece419678d21a75d65e27353319b5e431a2fa",
+        "stat": [
+          1181126112,
+          1789908606100760513
+        ]
+      },
+      "4B": {
+        "path": "/home/moyamryia/Projects/spacemit-llama/models/Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+        "sha256": "0adf6cce5df53921606033c39a13fae2054543b78af0e7ff98860e86f078ac0f",
+        "stat": [
+          2542264480,
+          1790144738148260035
+        ]
+      }
+    },
+    "arms": [
+      {
+        "name": "default",
+        "env": {}
+      },
+      {
+        "name": "no-wide-rvv",
+        "env": {
+          "SPINE_FA_WIDE_TILE": "0"
+        }
+      },
+      {
+        "name": "route-0",
+        "env": {
+          "SPINE_K1_GEMM_ROUTE": "0"
+        }
+      },
+      {
+        "name": "no-b1r2",
+        "env": {
+          "SPINE_K1_FA_GQA": "0"
+        }
+      },
+      {
+        "name": "no-c1",
+        "env": {
+          "SPINE_K1_SSM_CONV": "0"
+        }
+      }
+    ],
+    "tools": {
+      "ablation.py": "0dbeef4bb556627f7019b766da230a129aea1f67d4ff22e93094d8613987efc5",
+      "harness.py": "fd7de86d112a185651741db0dfaf02ec7a02e63a13cd4533ba7e30d9cf6cece4",
+      "lifecycle.py": "db8c3dcfacab9eb472d011a98b6a416070085f1ea46edf754dbcdd67d615df35",
+      "server.py": "1e2d5e48badc2d4f950f0b73b3afa749c7e03f37b7dc8ae6f3bcdae1de7e1be1",
+      "test_ablation.py": "552e75a26710b3304eac60ced9100a0fafbfee2d36f878ef53f545bc45c3b39f"
+    },
+    "protocol_sha256": "f1028005fb3460092fddbd8eb60f964d4c0a37faa733c21c4f0155a01f9550a3",
+    "plan": [
+      {
+        "model": "2B",
+        "arm": "default",
+        "env": {}
+      },
+      {
+        "model": "2B",
+        "arm": "no-wide-rvv",
+        "env": {
+          "SPINE_FA_WIDE_TILE": "0"
+        }
+      },
+      {
+        "model": "2B",
+        "arm": "route-0",
+        "env": {
+          "SPINE_K1_GEMM_ROUTE": "0"
+        }
+      },
+      {
+        "model": "2B",
+        "arm": "no-b1r2",
+        "env": {
+          "SPINE_K1_FA_GQA": "0"
+        }
+      },
+      {
+        "model": "2B",
+        "arm": "no-c1",
+        "env": {
+          "SPINE_K1_SSM_CONV": "0"
+        }
+      },
+      {
+        "model": "4B",
+        "arm": "default",
+        "env": {}
+      },
+      {
+        "model": "4B",
+        "arm": "no-wide-rvv",
+        "env": {
+          "SPINE_FA_WIDE_TILE": "0"
+        }
+      },
+      {
+        "model": "4B",
+        "arm": "route-0",
+        "env": {
+          "SPINE_K1_GEMM_ROUTE": "0"
+        }
+      },
+      {
+        "model": "4B",
+        "arm": "no-b1r2",
+        "env": {
+          "SPINE_K1_FA_GQA": "0"
+        }
+      },
+      {
+        "model": "4B",
+        "arm": "no-c1",
+        "env": {
+          "SPINE_K1_SSM_CONV": "0"
+        }
+      }
+    ],
+    "input_tokens": 8192,
+    "context": 12288,
+    "output_tokens": 65
+  },
+  "hardware": {
+    "uname": "Linux moyamryia-spacemitk1xmusepiproboard 6.6.63 #2.2.9.2 SMP PREEMPT Tue Jan 27 21:48:13 UTC 2026 riscv64 riscv64 riscv64 GNU/Linux\n",
+    "meminfo": "MemTotal:       16282584 kB\nMemFree:         3244052 kB\nMemAvailable:   15697548 kB\nBuffers:          115156 kB\nCached:         12307236 kB\nSwapCached:            0 kB\nActive:           314748 kB\nInactive:       12228524 kB\nActive(anon):     122968 kB\nInactive(anon):        0 kB\nActive(file):     191780 kB\nInactive(file): 12228524 kB\nUnevictable:           0 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:                 0 kB\nWriteback:             0 kB\nAnonPages:        120696 kB\nMapped:           123896 kB\nShmem:              2052 kB\nKReclaimable:     289664 kB\nSlab:             375404 kB\nSReclaimable:     289664 kB\nSUnreclaim:        85740 kB\nKernelStack:        4896 kB\nPageTables:         4952 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8141292 kB\nCommitted_AS:    1029116 kB\nVmallocTotal:   67108864 kB\nVmallocUsed:       36792 kB\nVmallocChunk:          0 kB\nPercpu:             4000 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nCmaTotal:         393216 kB\nCmaFree:          324324 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n",
+    "uid": 1000
+  }
+}

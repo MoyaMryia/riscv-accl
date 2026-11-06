@@ -5,6 +5,7 @@ Document check: October 22, 2026, Asia/Singapore.
 Use the [topic index](TOPICS.md) to find a report by theme.
 Archived material and in-place historical material are in the [archive inventory](../../archive/README.md).
 
+- [Ablation results](2026-11-07-ablation-results.md): all 10 arms pass. Disabling wide RVV raises request time by 2.03x (2B) and 2.67x (4B); B1-r2 mainly helps decode, dropping to 0.70x and 0.60x when disabled.
 - [Long-prefill profile results](2026-11-07-long-prefill-profile-results.md): all 4 requests pass. The tiled attention share rises from 11.3% at 8192 to 18.0% at 16384, and the SPERT sync share stays at 20.0%.
 - [Official artifact load](2026-11-06-official-load-results.md): both 2026-10-21 official-checkpoint artifacts load on K1 and answer Paris. The 2B request takes 4.1 s and the 4B request 8.4 s.
 - [Long state results](2026-11-06-long-state-results.md): both models recall an early access code at 8192 and 16384. Prefix reuse cuts 2B requests by 38.7-43.2% and 4B by 34.6-35.9%. 4B at 8192 diverges from the single pass at token 157.

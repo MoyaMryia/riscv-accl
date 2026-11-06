@@ -52,6 +52,7 @@ The [gap report](2026-10-13-requirements-gap.md) retains the complete requiremen
 | Verified | Natural long context: all 12 answers correct at short, 16k, and 32k inputs |
 | Verified | Repeat stability at 8192, 16384, and 32768 inputs: three final-arm records per model and shape, and all 10 requests pass |
 | Verified | Long state correctness: both models recall an early access code at 8192 and 16384 inputs, and the 2B chunked continuation matches the single pass token for token |
+| Verified | Per-path contribution: disabling wide RVV raises request time by 2.03x to 2.67x, and disabling route 3, C1, and B1-r2 adds 7.5%-8.3%, 4.4%-5.7%, and 2.6%-2.7% |
 | Not implemented in this release | GPU acceleration, KV compression, and memory reduction through page allocation |
 
 No external competition submission is recorded.
@@ -339,6 +340,7 @@ Section 5 and section 5.1 keep the frozen performance numbers.
 - Official artifact load: both 2026-10-21 official-checkpoint artifacts load on K1 and answer `Paris`; the 2B request takes 4.1 s and the 4B request 8.4 s ([report](2026-11-06-official-load-results.md)).
 - Model source: both Unsloth release pages declare `base_model` as `Qwen/Qwen3.5-2B` and `Qwen/Qwen3.5-4B` in their metadata, and the delivered inputs match a fixed public revision.
 - Dependency access: both vendor runtime libraries come from the `spacemit-com/spine-runtime` releases, and the archive and member SHA-256 values are compared ([runtime dependencies](../final-release/DEPENDENCIES.md)).
+- Per-path contribution: each adopted path is disabled alone on the same r3 binary. Disabling wide RVV raises request time by 2.03x to 2.67x; disabling route 3, C1, and B1-r2 adds 7.5%-8.3%, 4.4%-5.7%, and 2.6%-2.7%; disabling B1-r2 drops decode throughput to 0.60x-0.70x ([report](2026-11-07-ablation-results.md)).
 
 ## Scope
 
@@ -350,7 +352,6 @@ The overall comparison does not separate the contribution of each adopted path.
 The tested board has 16 GB of RAM.
 
 - Pending: token equality between the 4B chunked continuation and the single pass at 8192 inputs. Blocker: the two runs diverge at token 157, and the first 156 tokens match. Release condition: fix reuse-state restore for hybrid models in the framework, or recompute the affected state after reuse and repeat the shape.
-- Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker: the final comparison measures the whole version. Release condition: disable one path at a time on the same r3 binary and measure pairs.
 - Pending: a revision-level mapping from the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release states `base_model: Qwen/Qwen3.5-2B` (4B likewise) in its metadata but gives no official commit id. Release condition: obtain that commit id, or rebuild the delivered path from the official revision with the same scripts and compare tensors.
 Peak memory is measured on the 16 GB board: peak RSS is 2471, 2569, and 2767 MiB for 2B at 8192, 16384, and 32768 inputs, and 5342, 5601, and 6118 MiB for 4B; the lowest available memory over all requests is 11.1 GiB.
 An 8 GB device is not a contest requirement (`Requirements.md` line 10), and this release reports no result for that capacity.

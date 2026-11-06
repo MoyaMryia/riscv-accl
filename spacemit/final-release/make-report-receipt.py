@@ -24,6 +24,8 @@ FILES = (
     '2026-10-22-long-context-natural-results.md', '2026-11-06-repeat-stability-results.md',
     '2026-11-06-long-state-results.md',
     '2026-11-06-official-load-results.md',
+    '2026-11-07-long-prefill-profile-results.md',
+    '2026-11-07-ablation-results.md',
 )
 
 

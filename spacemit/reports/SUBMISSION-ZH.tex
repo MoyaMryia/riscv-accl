@@ -157,26 +157,72 @@
 
 \begin{longtable}[]{@{}ll@{}}
 \toprule
-状态 & 内容\tabularnewline
+\begin{minipage}[b]{0.47\columnwidth}\raggedright
+状态\strut
+\end{minipage} & \begin{minipage}[b]{0.47\columnwidth}\raggedright
+内容\strut
+\end{minipage}\tabularnewline
 \midrule
 \endhead
-已实现 &
-一套完整源码、一份生产构建、固化默认值、依赖检查和统一启动器\tabularnewline
-已验证 & 两个现用 GGUF 在 K1 上本地运行，不调用云端 API\tabularnewline
-已验证 & 28 次普通默认性能请求、12 次容量扩展请求和 6
-次完整自然代码回答\tabularnewline
-已验证 & 原生转储逐位一致、64
-条短状态记录和两个模型的迁移启动\tabularnewline
-已验证 & 两个官方检查点的转换、量化和打包；产物与历史 GGUF
-分别记录\tabularnewline
-已验证 & 固定多轮 v2 完成 48 轮请求与独立复核；2B 15/24、4B 19/24
-正确，用户接受测得质量\tabularnewline
-已验证 & 自然长上下文在短、16k、32k 档位共 12
-次回答全部正确\tabularnewline
-已验证 & 8192、16384、32768 输入的重复稳定性：每模型每形状 3
-次最终臂记录，10 次请求全部通过\tabularnewline
-待验收 & 长状态正确性\tabularnewline
-本版未实现 & GPU 加速、KV 压缩和分页分配的内存收益\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已实现\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+一套完整源码、一份生产构建、固化默认值、依赖检查和统一启动器\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+两个现用 GGUF 在 K1 上本地运行，不调用云端 API\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+28 次普通默认性能请求、12 次容量扩展请求和 6 次完整自然代码回答\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+原生转储逐位一致、64 条短状态记录和两个模型的迁移启动\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+两个官方检查点的转换、量化和打包；产物与历史 GGUF 分别记录\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+固定多轮 v2 完成 48 轮请求与独立复核；2B 15/24、4B 19/24
+正确，用户接受测得质量\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+自然长上下文在短、16k、32k 档位共 12 次回答全部正确\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+8192、16384、32768 输入的重复稳定性：每模型每形状 3 次最终臂记录，10
+次请求全部通过\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+长状态正确性：两个模型在 8192 与 16384 输入下召回早期访问码；2B
+的分块续写与单次词元完全一致\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+已验证\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+逐项路径贡献：关闭宽 RVV 后请求时长 2.03～2.67 倍；关闭 route
+3、C1、B1-r2 分别增 7.5\%～8.3\%、4.4\%～5.7\%、2.6\%～2.7\%\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.47\columnwidth}\raggedright
+本版未实现\strut
+\end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
+GPU 加速、KV 压缩和分页分配的内存收益\strut
+\end{minipage}\tabularnewline
 \bottomrule
 \end{longtable}
 
@@ -605,6 +651,29 @@ r3 上按相对质量门槛和分类速度门槛重新测试 MTP。
   长输入重复稳定性：10 次请求全部通过，退出码
   0；同一形状请求时长最大与最小之比为
   1.005～1.017（\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-06-repeat-stability-results.md}{报告}）。
+\item
+  长状态正确性：两个模型在 8192 与 16384
+  输入下召回早期访问码；前缀复用把 2B 的 8192 请求从 412.3 s 降到 234.0
+  s，16384 从 1057.2 s 降到 648.2
+  s（\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-06-long-state-results.md}{报告}）。
+\item
+  官方产物加载：2026-10-21 的两个官方检查点产物在 K1 上加载并答出
+  \nolinkurl{Paris}，2B 请求 4.1 s、4B 请求 8.4
+  s（\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-06-official-load-results.md}{报告}）。
+\item
+  模型来源：Unsloth 两个发布页在元数据中写明 \nolinkurl{base_model} 为
+  \nolinkurl{Qwen/Qwen3.5-2B} 与 \nolinkurl{Qwen/Qwen3.5-4B}；交付 GGUF
+  的输入散列与固定公开修订一致。
+\item
+  依赖获取：两个厂商运行库可从 \nolinkurl{spacemit-com/spine-runtime}
+  发布页取得，归档与包内文件的 SHA-256
+  已对照（\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/final-release/DEPENDENCIES.md}{运行依赖}）。
+\item
+  逐项贡献：在同一 r3 二进制上逐个关闭已采用路径。关闭宽 RVV
+  后请求时长变为对照的 2.03～2.67 倍；关闭 route 3、C1、B1-r2 分别增加
+  7.5\%～8.3\%、4.4\%～5.7\%、2.6\%～2.7\%；关闭 B1-r2 使解码吞吐降到
+  0.60～0.70
+  倍（\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-07-ablation-results.md}{报告}）。
 \end{itemize}
 
 \hypertarget{ux9002ux7528ux8303ux56f4}{%
@@ -620,22 +689,17 @@ r3 上按相对质量门槛和分类速度门槛重新测试 MTP。
 \begin{itemize}
 \tightlist
 \item
-  待验证：长状态正确性。阻塞：r3 上没有长状态检查。解除条件：在 r3
-  上执行长状态检查，并与自然长文回答分开记录。
+  待验证：4B 在 8192 输入的前缀复用续写与单次请求词元一致。阻塞：第 157
+  个词元起两路分叉，前 156
+  个词元相同。解除条件：在框架层修复混合模型的复用状态恢复，或复用后重算受影响状态并复测。
 \item
-  待验证：宽 RVV、route 3、B1-r2 和 C1
-  各自的贡献。阻塞：最终对照只比较整体版本。解除条件：在同一 r3
-  二进制上逐项关闭并配对测量。
-\item
-  待验证：交付 GGUF 的两个 Unsloth
-  输入文件到官方检查点的对应。阻塞：Unsloth
-  发布文件未附官方修订映射。解除条件：取得该映射，或在 K1 上加载
-  2026-10-21 官方产物并执行同一组检查。
-\item
-  待验证：确切依赖的统一公开下载归档。阻塞：厂商运行库不在交付包中。解除条件：发布确切运行库文件及其
-  SHA-256。
-\item
-  待验证：8 GB 设备上的运行。阻塞：没有测试 8 GB 板。解除条件：在 8 GB
-  板上执行容量协议。
+  待验证：交付 GGUF 到官方检查点的修订级对应。阻塞：Unsloth
+  发布页只在元数据写明 \nolinkurl{base_model: Qwen/Qwen3.5-2B}（4B
+  同），不给官方提交号。解除条件：取得该提交号，或用同一脚本从官方修订重做交付路径并逐张量对照。
+  内存峰值按 16 GB 板测量：2B 在 8192、16384、32768 输入的峰值驻留内存为
+  2471、2569、2767 MiB；4B 为 5342、5601、6118
+  MiB；全部请求的最低可用内存为 11.1 GiB。 8 GB
+  设备不在赛题要求内（\nolinkurl{Requirements.md} 第 10
+  行），本版不提供该容量的运行结论。
 \end{itemize}
 \end{document}
