@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # 触发路径（扩展正则，匹配暂存文件路径）。
-PYTHON_PATHS='^(tools/|spacemit/bench/qemu-screen/predictor/freeze-sources\.py$|spacemit/bench/mtp-r3/|spacemit/bench/memory-bandwidth/|spacemit/bench/inference-placement/|spacemit/bench/long-prefill/|spacemit/bench/repeat-stability/|spacemit/bench/final-default/|spacemit/models/tools/|spacemit/serve/cached-document-chat\.py$|spacemit/serve/decode-router/)'
+PYTHON_PATHS='^(tools/|spacemit/bench/qemu-screen/predictor/freeze-sources\.py$|spacemit/bench/mtp-r3/|spacemit/bench/memory-bandwidth/|spacemit/bench/inference-placement/|spacemit/bench/long-prefill/|spacemit/bench/repeat-stability/|spacemit/bench/long-state/|spacemit/bench/final-default/|spacemit/models/tools/|spacemit/serve/cached-document-chat\.py$|spacemit/serve/decode-router/)'
 DOC_PATHS='\.(md|tex|pdf)$|^\.gitignore$|^tools/check-docs\.py$|^tools/doc_links_baseline\.json$|^spacemit/reports/(raw|snapshots)/'
 SHELL_PATHS='^spacemit/final-release/[^/]*\.sh$'
 
@@ -33,11 +33,16 @@ stage_repeat() {
     local repeat_bench_root=${CI_REPEAT_BENCH_ROOT:-spacemit/bench}
     python3 -m unittest discover -s "$repeat_bench_root/repeat-stability/tools" -p 'test_*.py' -v
 }
+stage_long_state() {
+    local state_bench_root=${CI_STATE_BENCH_ROOT:-spacemit/bench}
+    python3 -m unittest discover -s "$state_bench_root/long-state/tools" -p 'test_*.py' -v
+}
 stage_python() {
     stage_memory
     stage_placement
     stage_long_prefill
     stage_repeat
+    stage_long_state
     bash -n spacemit/serve/decode-router/reproduce-bert.sh
     python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
     python3 -m unittest discover -s spacemit/bench/mtp-r3 -p 'test_*.py' -v
@@ -90,7 +95,8 @@ case "${1:-}" in
     placement) stage_placement ;;
     long-prefill) stage_long_prefill ;;
     repeat) stage_repeat ;;
+    long-state) stage_long_state ;;
     docs) shift; stage_docs "$@" ;;
     shell) shift; stage_shell "$@" ;;
-    *) echo "用法：$0 <lint|python|memory|placement|long-prefill|repeat|docs|shell 文件|--staged>" >&2; exit 2 ;;
+    *) echo "用法：$0 <lint|python|memory|placement|long-prefill|repeat|long-state|docs|shell 文件|--staged>" >&2; exit 2 ;;
 esac
