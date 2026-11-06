@@ -349,4 +349,5 @@ The tested board has 16 GB of RAM.
 - Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker: the final comparison measures the whole version. Release condition: disable one path at a time on the same r3 binary and measure pairs.
 - Pending: the mapping from the two Unsloth input files of the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release does not state the official revision mapping. Release condition: obtain that mapping, or load the 2026-10-21 official artifacts on K1 and complete the same checks.
 - Pending: a unified public download archive for the exact dependencies. Blocker: the vendor runtime libraries are not in the package. Release condition: publish the exact runtime files with their SHA-256 values.
-- Pending: operation on an 8 GB device. Blocker: no 8 GB board was tested. Release condition: run the capacity protocol on an 8 GB board.
+Peak memory is measured on the 16 GB board: peak RSS is 2471, 2569, and 2767 MiB for 2B at 8192, 16384, and 32768 inputs, and 5342, 5601, and 6118 MiB for 4B; the lowest available memory over all requests is 11.1 GiB.
+An 8 GB device is not a contest requirement (`Requirements.md` line 10), and this release reports no result for that capacity.
