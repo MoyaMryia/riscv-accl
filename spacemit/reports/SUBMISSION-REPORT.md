@@ -51,7 +51,7 @@ The [gap report](2026-10-13-requirements-gap.md) retains the complete requiremen
 | Verified | Fixed multi-turn v2 with 48 requests and independent review; 15/24 correct for 2B and 19/24 for 4B, and the user accepted the measured quality |
 | Verified | Natural long context: all 12 answers correct at short, 16k, and 32k inputs |
 | Verified | Repeat stability at 8192, 16384, and 32768 inputs: three final-arm records per model and shape, and all 10 requests pass |
-| Pending | Long state correctness |
+| Verified | Long state correctness: both models recall an early access code at 8192 and 16384 inputs, and the 2B chunked continuation matches the single pass token for token |
 | Not implemented in this release | GPU acceleration, KV compression, and memory reduction through page allocation |
 
 No external competition submission is recorded.
@@ -335,6 +335,7 @@ Section 5 and section 5.1 keep the frozen performance numbers.
 - Natural long context: all 12 answers correct at short, 16k, and 32k inputs ([report](2026-10-22-long-context-natural-results.md)).
 - MTP docstring rule: the prompt-only rule gives a 3.48% net time gain with a 1.30% to 5.10% family-cluster interval ([report](2026-10-21-2b-mtp-docstring-rule-validation.md)).
 - Long-input repeat stability: all 10 requests pass with exit status 0, and the largest-to-smallest request time ratio per shape is 1.005 to 1.017 ([report](2026-11-06-repeat-stability-results.md)).
+- Long state correctness: both models recall an early access code at 8192 and 16384 inputs, and prefix reuse cuts the 2B 8192 request from 412.3 s to 234.0 s and the 16384 request from 1057.2 s to 648.2 s ([report](2026-11-06-long-state-results.md)).
 
 ## Scope
 
@@ -345,7 +346,7 @@ The default is the balanced choice of the frozen search space.
 The overall comparison does not separate the contribution of each adopted path.
 The tested board has 16 GB of RAM.
 
-- Pending: long state correctness. Blocker: r3 has no long state check. Release condition: run a long state check on r3 and record it apart from the natural long-context answers.
+- Pending: token equality between the 4B chunked continuation and the single pass at 8192 inputs. Blocker: the two runs diverge at token 157, and the first 156 tokens match. Release condition: fix reuse-state restore for hybrid models in the framework, or recompute the affected state after reuse and repeat the shape.
 - Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker: the final comparison measures the whole version. Release condition: disable one path at a time on the same r3 binary and measure pairs.
 - Pending: the mapping from the two Unsloth input files of the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release does not state the official revision mapping. Release condition: obtain that mapping, or load the 2026-10-21 official artifacts on K1 and complete the same checks.
 - Pending: a unified public download archive for the exact dependencies. Blocker: the vendor runtime libraries are not in the package. Release condition: publish the exact runtime files with their SHA-256 values.

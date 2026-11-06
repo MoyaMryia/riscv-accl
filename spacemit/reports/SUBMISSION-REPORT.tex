@@ -365,9 +365,11 @@ Repeat stability at 8192, 16384, and 32768 inputs: three final-arm
 records per model and shape, and all 10 requests pass\strut
 \end{minipage}\tabularnewline
 \begin{minipage}[t]{0.47\columnwidth}\raggedright
-Pending\strut
+Verified\strut
 \end{minipage} & \begin{minipage}[t]{0.47\columnwidth}\raggedright
-Long state correctness\strut
+Long state correctness: both models recall an early access code at 8192
+and 16384 inputs, and the 2B chunked continuation matches the single
+pass token for token\strut
 \end{minipage}\tabularnewline
 \begin{minipage}[t]{0.47\columnwidth}\raggedright
 Not implemented in this release\strut
@@ -883,6 +885,11 @@ section 5.1 keep the frozen performance numbers.
   and the largest-to-smallest request time ratio per shape is 1.005 to
   1.017
   (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-06-repeat-stability-results.md}{report}).
+\item
+  Long state correctness: both models recall an early access code at
+  8192 and 16384 inputs, and prefix reuse cuts the 2B 8192 request from
+  412.3 s to 234.0 s and the 16384 request from 1057.2 s to 648.2 s
+  (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-06-long-state-results.md}{report}).
 \end{itemize}
 
 \hypertarget{scope}{%
@@ -900,9 +907,11 @@ tested board has 16 GB of RAM.
 \begin{itemize}
 \tightlist
 \item
-  Pending: long state correctness. Blocker: r3 has no long state check.
-  Release condition: run a long state check on r3 and record it apart
-  from the natural long-context answers.
+  Pending: token equality between the 4B chunked continuation and the
+  single pass at 8192 inputs. Blocker: the two runs diverge at token
+  157, and the first 156 tokens match. Release condition: fix
+  reuse-state restore for hybrid models in the framework, or recompute
+  the affected state after reuse and repeat the shape.
 \item
   Pending: contribution of wide RVV, route 3, B1-r2, and C1. Blocker:
   the final comparison measures the whole version. Release condition:
@@ -917,9 +926,12 @@ tested board has 16 GB of RAM.
   Pending: a unified public download archive for the exact dependencies.
   Blocker: the vendor runtime libraries are not in the package. Release
   condition: publish the exact runtime files with their SHA-256 values.
-\item
-  Pending: operation on an 8 GB device. Blocker: no 8 GB board was
-  tested. Release condition: run the capacity protocol on an 8 GB board.
+  Peak memory is measured on the 16 GB board: peak RSS is 2471, 2569,
+  and 2767 MiB for 2B at 8192, 16384, and 32768 inputs, and 5342, 5601,
+  and 6118 MiB for 4B; the lowest available memory over all requests is
+  11.1 GiB. An 8 GB device is not a contest requirement
+  (\nolinkurl{Requirements.md} line 10), and this release reports no
+  result for that capacity.
 \end{itemize}
 
 \clearpage
