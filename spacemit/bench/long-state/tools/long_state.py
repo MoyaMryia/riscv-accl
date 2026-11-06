@@ -261,11 +261,11 @@ if __name__ == '__main__':
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--smoke', action='store_true', help='只运行参考形状请求')
     parser.add_argument('--answer-tokens', type=int, default=ANSWER_TOKENS, help='每个请求的输出上限')
-    parser.add_argument('--models', default='2B,4B', help='逗号分隔的模型列表')
+    parser.add_argument('--only-models', default='2B,4B', help='逗号分隔的模型列表')
     args = parser.parse_args()
     for name in ('original', 'output', 'models', 'spert', 'tcm'):
         setattr(args, name, getattr(args, name).resolve())
-    models = tuple(name.strip() for name in args.models.split(',') if name.strip())
+    models = tuple(name.strip() for name in args.only_models.split(',') if name.strip())
     common.require(all(name in common.MODELS for name in models), 'unknown model name')
     common.require(args.answer_tokens > 0, 'answer budget must be positive')
     jobs = plan(models)
