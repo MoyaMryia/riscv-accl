@@ -1,0 +1,36 @@
+{
+ "answer": "```python\ndef parse_records(lines):\n    result = []\n    for line in lines:\n        if not line.strip():\n            continue\n        if '=' not in line:\n            raise ValueError(\"没有等号的行\")\n        key, _, value = line.partition('=')\n        if not key:\n            raise ValueError(\"键为空的行\")\n        result.append((key, value))\n    return result\n```",
+ "ttft_s": 5.439,
+ "wall_s": 26.089,
+ "finish_reason": "stop",
+ "answer_sha256": "e01a44917ad02773302353ac8bcb71179dbac8339bf4c54b15543d0ac5e770ee",
+ "usage": {
+  "completion_tokens": 91,
+  "prompt_tokens": 126,
+  "total_tokens": 217,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 126,
+  "prompt_ms": 5272.378,
+  "prompt_per_token_ms": 41.84426984126984,
+  "prompt_per_second": 23.89813476954801,
+  "predicted_n": 91,
+  "predicted_ms": 20649.077,
+  "predicted_per_token_ms": 226.91293406593408,
+  "predicted_per_second": 4.406976641135097
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

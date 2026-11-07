@@ -1,0 +1,38 @@
+{
+ "answer": "```python\ndef join_paths(parts):\n    if not parts:\n        return \"\"\n    result = []\n    for part in parts:\n        if part == \"\" or part == \".\":\n            continue\n        if part == \"..\":\n            if result:\n                result.pop()\n            continue\n        result.append(part)\n    if not result:\n        return \"\"\n    return \"/\".join(result)[1:]\n```",
+ "ttft_s": 5.558,
+ "wall_s": 21.785,
+ "finish_reason": "stop",
+ "answer_sha256": "ce6430f32d69b2140f340e2569f0518ee599c0c9283fca8e585bc7a0fa0b5060",
+ "usage": {
+  "completion_tokens": 93,
+  "prompt_tokens": 123,
+  "total_tokens": 216,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 123,
+  "prompt_ms": 5396.565,
+  "prompt_per_token_ms": 43.874512195121945,
+  "prompt_per_second": 22.792276197914788,
+  "predicted_n": 93,
+  "predicted_ms": 16225.344,
+  "predicted_per_token_ms": 174.46606451612902,
+  "predicted_per_second": 5.7317736992201835,
+  "draft_n": 75,
+  "draft_n_accepted": 67
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

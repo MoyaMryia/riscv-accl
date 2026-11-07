@@ -1,0 +1,32 @@
+{
+ "case_id": "g01_chunk.code_mixed",
+ "pair_id": "g01_chunk.code_mixed.4B",
+ "group": "g01_chunk",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "4B",
+ "arm": "direct",
+ "text": "Task: implement this pure function.\n```python\ndef chunk(items, size):\n    ...\n```\nchunk(items, size) 按顺序把列表 items 切成连续的子列表。每个子列表最多有 size 个元素，最后一段可以更短。size 必须是正整数，否则抛出 ValueError。空列表返回空列表。函数不得修改 items。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "def chunk(items, size):\n    if size <= 0:\n        raise ValueError(\"size must be a positive integer\")\n    result = []\n    for i in range(0, len(items), size):\n        result.append(items[i:i + size])\n    return result",
+ "answer_sha256": "6a2b764cc360fdcd675d2c4f768c15733a4a77943c59e33b0328661a7f0d7aa4",
+ "prompt_tokens": 121,
+ "completion_tokens": 60,
+ "wall_s": 40.993,
+ "ttft_s": 13.491,
+ "prompt_ms": 13336.222,
+ "predicted_ms": 27500.751,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "TypeError: 'float' object cannot be interpreted as an integer"
+ },
+ "startup_s": 15.888
+}

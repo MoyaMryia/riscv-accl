@@ -1,0 +1,32 @@
+{
+ "case_id": "g11_wrap_words.zh_plain",
+ "pair_id": "g11_wrap_words.zh_plain.4B",
+ "group": "g11_wrap_words",
+ "split": "dev",
+ "variant": "zh_plain",
+ "model": "4B",
+ "arm": "mtp",
+ "text": "实现 Python 纯函数 wrap_words。wrap_words(text, width) 按单词贪心折行，返回行列表。每行最多 width 个字符。单词之间用一个空格。单词长度超过 width 时独占一行。width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+ "complete": true,
+ "answer": "def wrap_words(text, width):\n    if width <= 0:\n        raise ValueError(\"width must be a positive integer\")\n    \n    lines = []\n    current_line = \"\"\n    \n    words = text.split()\n    \n    for word in words:\n        if len(word) > width:\n            lines.append(word)\n            current_line = \"\"\n        elif len(current_line) + 1 + len(word) <= width:\n            if current_line:\n                current_line += \" \" + word\n            else:\n                current_line = word\n        else:\n            lines.append(current_line)\n            current_line = word\n    \n    if current_line:\n        lines.append(current_line)\n    \n    return lines",
+ "answer_sha256": "ee8ea7c42858439748b4a9e982ab427a317243384d22f0a40f55140fef51e547",
+ "prompt_tokens": 117,
+ "completion_tokens": 154,
+ "wall_s": 74.843,
+ "ttft_s": 13.61,
+ "prompt_ms": 13457.271,
+ "predicted_ms": 61231.038,
+ "draft_n": 126,
+ "draft_n_accepted": 112,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 4,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "AssertionError: 第 5 项输出不同"
+ },
+ "startup_s": 15.89
+}

@@ -1,0 +1,32 @@
+{
+ "case_id": "g12_counts_sorted.code_mixed",
+ "pair_id": "g12_counts_sorted.code_mixed.4B",
+ "group": "g12_counts_sorted",
+ "split": "dev",
+ "variant": "code_mixed",
+ "model": "4B",
+ "arm": "direct",
+ "text": "Task: implement this pure function.\n```python\ndef counts_sorted(values):\n    ...\n```\ncounts_sorted(values) 统计每个值出现的次数。返回 `[值, 次数]` 二元组的列表，按值升序排列。空列表返回空列表。同一次调用的值类型相同，值为整数或字符串。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "def counts_sorted(values):\n    if not values:\n        return []\n    counts = {}\n    for v in values:\n        counts[v] = counts.get(v, 0) + 1\n    return sorted(counts.items())",
+ "answer_sha256": "193c74b0fb2ca7410c6b85b341006802db52d4874e149012764d3e41252dd6b9",
+ "prompt_tokens": 121,
+ "completion_tokens": 52,
+ "wall_s": 36.504,
+ "ttft_s": 13.351,
+ "prompt_ms": 13199.097,
+ "predicted_ms": 23151.377,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 4,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.88
+}

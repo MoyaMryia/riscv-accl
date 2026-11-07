@@ -1,0 +1,88 @@
+[
+ {
+  "call": [
+   "parse_records",
+   [
+    "a=1",
+    "",
+    "b=2"
+   ]
+  ],
+  "expect": [
+   [
+    "a",
+    "1"
+   ],
+   [
+    "b",
+    "2"
+   ]
+  ]
+ },
+ {
+  "call": [
+   "parse_records",
+   []
+  ],
+  "expect": []
+ },
+ {
+  "call": [
+   "parse_records",
+   [
+    "x=y=z"
+   ]
+  ],
+  "expect": [
+   [
+    "x",
+    "y=z"
+   ]
+  ]
+ },
+ {
+  "call": [
+   "parse_records",
+   [
+    "a=1",
+    "   "
+   ]
+  ],
+  "expect": [
+   [
+    "a",
+    "1"
+   ]
+  ]
+ },
+ {
+  "call": [
+   "parse_records",
+   [
+    "a="
+   ]
+  ],
+  "expect": [
+   [
+    "a",
+    ""
+   ]
+  ]
+ },
+ {
+  "raises": [
+   "parse_records",
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "raises": [
+   "parse_records",
+   [
+    "=1"
+   ]
+  ]
+ }
+]

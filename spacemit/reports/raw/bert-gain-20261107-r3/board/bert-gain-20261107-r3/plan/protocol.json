@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "purpose": "gain-training",
+ "domain": "python-pure-functions",
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "variants": [
+  "zh_plain",
+  "code_mixed",
+  "docstring"
+ ],
+ "split_group_counts": {
+  "train": 8,
+  "dev": 4,
+  "test": 4
+ },
+ "models": [
+  "2B",
+  "4B"
+ ],
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "arms": [
+  "direct",
+  "mtp"
+ ],
+ "planned_attempts": 192,
+ "planned_pairs": 96,
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "job_timeout_s": 900,
+ "retries": 0,
+ "context": 12288,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "port": 18140,
+ "worker": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/collect.py",
+ "timing": "one chat completion request from before the POST is sent to the last stream event; ms = 1000 * wall_s",
+ "cases_sha256": "29ca180967ba332a1a268a6e9636140ec705f72a849f90bb133c55d604e850f6",
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "plan_sha256": "123630808a6078c30408251202ac343a4a3ccf2cf1f4c18890fbbdbe03b9e851",
+ "tools_sha256": "8def3192e64df7b65959e9d3f40b620a57f759a6ad5b1d65e9a3785fc4adc354"
+}

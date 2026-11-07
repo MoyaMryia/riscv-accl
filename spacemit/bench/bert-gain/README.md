@@ -3,6 +3,7 @@
 本工具为现有 BERT 编码器增加独立收益头。
 [基础协议](../../experiments/2026-11-07-bert-gain.md)定义样本、拆分、时限、质量参考和采用门禁。
 正式运行使用 [r3 补充协议](../../experiments/2026-11-07-bert-gain-r3.md)。
+[正式结果](../../reports/2026-11-07-bert-gain-results.md)记录 192 次尝试、候选训练与拒绝采用的结论。
 
 ## 文件
 
@@ -90,4 +91,4 @@ python3 spacemit/serve/decode-router/bert_gain.py --rows rows.jsonl \
 
 ## 适用范围
 
-测量与采用条件统一见[冻结协议的适用范围](../../experiments/2026-11-07-bert-gain.md#适用范围)。
+已完成的测量范围与后续任务见[正式结果的适用范围](../../reports/2026-11-07-bert-gain-results.md#适用范围)。

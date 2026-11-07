@@ -1,0 +1,36 @@
+{
+ "answer": "def parse_records(lines):\n    result = []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        if '=' not in line:\n            raise ValueError(f\"Line '{line}' does not contain '='\")\n        key, value = line.split('=', 1)\n        if not key:\n            raise ValueError(f\"Line '{line}' has an empty key\")\n        result.append((key, value))\n    return result",
+ "ttft_s": 13.594,
+ "wall_s": 61.293,
+ "finish_reason": "stop",
+ "answer_sha256": "5d2c2db83a7a2892c92c2277d2fec5bd9594a6d621dcbe0d392f52b87566f7e2",
+ "usage": {
+  "completion_tokens": 104,
+  "prompt_tokens": 126,
+  "total_tokens": 230,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 126,
+  "prompt_ms": 13442.487,
+  "prompt_per_token_ms": 106.68640476190475,
+  "prompt_per_second": 9.373265527428073,
+  "predicted_n": 104,
+  "predicted_ms": 47697.544,
+  "predicted_per_token_ms": 458.63023076923076,
+  "predicted_per_second": 2.1804057668042613
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

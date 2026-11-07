@@ -1,0 +1,32 @@
+{
+ "case_id": "g05_split_total.docstring",
+ "pair_id": "g05_split_total.docstring.4B",
+ "group": "g05_split_total",
+ "split": "train",
+ "variant": "docstring",
+ "model": "4B",
+ "arm": "direct",
+ "text": "有一个小工具需要补全实现。split_total(total, parts) 把非负整数 total 分成 parts 份。各份之和等于 total。任意两份最多相差 1，较大的份在前。parts 必须是正整数。total 必须是非负整数。参数不合规时函数抛出 ValueError。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "def split_total(total, parts):\n    \"\"\"\n    将非负整数 total 分成 parts 份，各份之和等于 total。\n    任意两份最多相差 1，较大的份在前。\n    parts 必须是正整数，total 必须是非负整数。\n    参数不合规时抛出 ValueError。\n    \"\"\"\n    if not isinstance(total, int) or not isinstance(parts, int):\n        raise ValueError(\"total 和 parts 必须是整数\")\n    if parts <= 0:\n        raise ValueError(\"parts 必须是正整数\")\n    if total < 0:\n        raise ValueError(\"total 必须是非负整数\")\n    base = total // parts\n    remainder = total % parts\n    result = []\n    for i in range(parts):\n        if i < remainder:\n            result.append(base + 1)\n        else:\n            result.append(base)\n    return result",
+ "answer_sha256": "e4f9713ea635b779a6cdc7942648d0a48c7c09bc72131181c417fa91f4769cb8",
+ "prompt_tokens": 122,
+ "completion_tokens": 198,
+ "wall_s": 103.738,
+ "ttft_s": 13.753,
+ "prompt_ms": 13591.573,
+ "predicted_ms": 89983.946,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 7,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.881
+}

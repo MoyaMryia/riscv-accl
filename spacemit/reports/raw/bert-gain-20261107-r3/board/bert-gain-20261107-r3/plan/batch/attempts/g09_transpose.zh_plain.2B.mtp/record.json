@@ -1,0 +1,32 @@
+{
+ "case_id": "g09_transpose.zh_plain",
+ "pair_id": "g09_transpose.zh_plain.2B",
+ "group": "g09_transpose",
+ "split": "dev",
+ "variant": "zh_plain",
+ "model": "2B",
+ "arm": "mtp",
+ "text": "实现 Python 纯函数 transpose。transpose(matrix) 返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+ "complete": true,
+ "answer": "```python\ndef transpose(matrix):\n    if not matrix:\n        return []\n    if not matrix[0]:\n        return []\n    if len(matrix[0]) != len(matrix):\n        raise ValueError(\"各行的长度必须相同\")\n    return [[matrix[i][j] for i in range(len(matrix))] for j in range(len(matrix[0]))]\n```",
+ "answer_sha256": "cae4aa0d1e177eb2ed24582c5e31e4501f87b9d4e62a519c0625080b1cb20613",
+ "prompt_tokens": 96,
+ "completion_tokens": 81,
+ "wall_s": 22.575,
+ "ttft_s": 4.572,
+ "prompt_ms": 4407.884,
+ "predicted_ms": 18002.025,
+ "draft_n": 75,
+ "draft_n_accepted": 56,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 2,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "ValueError: 各行的长度必须相同"
+ },
+ "startup_s": 8.316
+}

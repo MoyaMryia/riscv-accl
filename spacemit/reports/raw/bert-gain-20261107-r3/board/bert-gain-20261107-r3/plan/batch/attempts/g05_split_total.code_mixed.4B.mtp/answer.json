@@ -1,0 +1,38 @@
+{
+ "answer": "def split_total(total, parts):\n    if parts <= 0:\n        raise ValueError(\"parts must be a positive integer\")\n    if not isinstance(total, int) or total < 0:\n        raise ValueError(\"total must be a non-negative integer\")\n    \n    base = total // parts\n    remainder = total % parts\n    \n    result = []\n    for i in range(parts):\n        if i < remainder:\n            result.append(base + 1)\n        else:\n            result.append(base)\n    \n    return result",
+ "ttft_s": 14.197,
+ "wall_s": 54.812,
+ "finish_reason": "stop",
+ "answer_sha256": "96e7196f0998fff5ecfcaf25ca01379100600879e3cef59a2fd283c241fdc9e6",
+ "usage": {
+  "completion_tokens": 115,
+  "prompt_tokens": 125,
+  "total_tokens": 240,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 125,
+  "prompt_ms": 14040.295,
+  "prompt_per_token_ms": 112.32236,
+  "prompt_per_second": 8.902946839792184,
+  "predicted_n": 115,
+  "predicted_ms": 40613.181,
+  "predicted_per_token_ms": 353.15809565217387,
+  "predicted_per_second": 2.83159302394954,
+  "draft_n": 90,
+  "draft_n_accepted": 85
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "answer": "```python\ndef parse_records(lines):\n    \"\"\"\n    解析形如 '键=值' 的字符串列表，返回二元组的列表，顺序与输入一致。\n    空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。\n    值保留等号后的全部内容。\n    \"\"\"\n    result = []\n    for line in lines:\n        if line.strip() == \"\":\n            continue\n        if \"=\" not in line:\n            raise ValueError(\"没有等号的行\")\n        key, value = line.split(\"=\", 1)\n        if not key:\n            raise ValueError(\"键为空的行\")\n        result.append((key, value))\n    return result\n```",
+ "ttft_s": 5.498,
+ "wall_s": 41.342,
+ "finish_reason": "stop",
+ "answer_sha256": "5c39c1c13ed6795ad266583046c0aa0c0c31a5f56940e4bf4c6695140184f3d5",
+ "usage": {
+  "completion_tokens": 159,
+  "prompt_tokens": 125,
+  "total_tokens": 284,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 125,
+  "prompt_ms": 5333.839,
+  "prompt_per_token_ms": 42.670712,
+  "prompt_per_second": 23.435278042700578,
+  "predicted_n": 159,
+  "predicted_ms": 35841.581,
+  "predicted_per_token_ms": 225.41874842767294,
+  "predicted_per_second": 4.436188236227637
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

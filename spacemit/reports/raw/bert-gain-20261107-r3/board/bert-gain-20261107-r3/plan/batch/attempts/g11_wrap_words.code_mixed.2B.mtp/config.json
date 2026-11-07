@@ -1,0 +1,101 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g11_wrap_words.code_mixed.2B.mtp",
+ "row": {
+  "id": "g11_wrap_words.code_mixed.2B.mtp",
+  "pair_id": "g11_wrap_words.code_mixed.2B",
+  "case_id": "g11_wrap_words.code_mixed",
+  "group": "g11_wrap_words",
+  "split": "dev",
+  "variant": "code_mixed",
+  "model": "2B",
+  "arm": "mtp",
+  "text": "Task: implement this pure function.\n```python\ndef wrap_words(text, width):\n    ...\n```\nwrap_words(text, width) 按单词贪心折行，返回行列表。每行最多 width 个字符。单词之间用一个空格。单词长度超过 width 时独占一行。width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。 Return only Python source. 不要输出说明文字。",
+  "functions": [
+   "wrap_words"
+  ],
+  "tests": [
+   {
+    "call": [
+     "wrap_words",
+     "aa b cc",
+     4
+    ],
+    "expect": [
+     "aa b",
+     "cc"
+    ]
+   },
+   {
+    "call": [
+     "wrap_words",
+     "",
+     5
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "wrap_words",
+     "abcdef",
+     3
+    ],
+    "expect": [
+     "abcdef"
+    ]
+   },
+   {
+    "call": [
+     "wrap_words",
+     "aa bb",
+     5
+    ],
+    "expect": [
+     "aa bb"
+    ]
+   },
+   {
+    "call": [
+     "wrap_words",
+     "a b c d",
+     1
+    ],
+    "expect": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ]
+   },
+   {
+    "raises": [
+     "wrap_words",
+     "a",
+     0
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

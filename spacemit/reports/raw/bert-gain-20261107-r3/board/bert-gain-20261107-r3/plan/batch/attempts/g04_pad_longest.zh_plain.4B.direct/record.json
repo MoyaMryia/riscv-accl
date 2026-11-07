@@ -1,0 +1,32 @@
+{
+ "case_id": "g04_pad_longest.zh_plain",
+ "pair_id": "g04_pad_longest.zh_plain.4B",
+ "group": "g04_pad_longest",
+ "split": "train",
+ "variant": "zh_plain",
+ "model": "4B",
+ "arm": "direct",
+ "text": "实现 Python 纯函数 pad_longest。pad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+ "complete": true,
+ "answer": "def pad_longest(left, right, fill):\n    result = []\n    max_len = max(len(left), len(right))\n    for i in range(max_len):\n        l_val = left[i] if i < len(left) else fill\n        r_val = right[i] if i < len(right) else fill\n        result.append((l_val, r_val))\n    return result",
+ "answer_sha256": "59ca48f47093df5dd5ee98afed1dd1637c6cf3a029bb1560971561d03e08a71e",
+ "prompt_tokens": 117,
+ "completion_tokens": 84,
+ "wall_s": 50.963,
+ "ttft_s": 13.296,
+ "prompt_ms": 13142.053,
+ "predicted_ms": 37665.565,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.829
+}

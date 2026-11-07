@@ -1,0 +1,32 @@
+{
+ "case_id": "g04_pad_longest.code_mixed",
+ "pair_id": "g04_pad_longest.code_mixed.2B",
+ "group": "g04_pad_longest",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "2B",
+ "arm": "mtp",
+ "text": "Task: implement this pure function.\n```python\ndef pad_longest(left, right, fill):\n    ...\n```\npad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef pad_longest(left, right, fill):\n    # 处理空列表的情况\n    if not left:\n        return []\n    if not right:\n        return []\n\n    # 获取两个列表的长度\n    len_left = len(left)\n    len_right = len(right)\n\n    # 确定需要填充的长度\n    max_len = max(len_left, len_right)\n\n    # 构建结果列表\n    result = []\n    for i in range(max_len):\n        if i < len_left:\n            result.append(left[i])\n        else:\n            result.append(fill)\n\n    return result\n```",
+ "answer_sha256": "c3c6f143bc6274ac15119054601cd3fd09ecb58b756addb6d5f445e36094dab6",
+ "prompt_tokens": 127,
+ "completion_tokens": 138,
+ "wall_s": 35.375,
+ "ttft_s": 5.721,
+ "prompt_ms": 5557.995,
+ "predicted_ms": 29652.157,
+ "draft_n": 123,
+ "draft_n_accepted": 97,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 0,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "AssertionError: 第 1 项输出不同"
+ },
+ "startup_s": 8.316
+}

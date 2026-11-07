@@ -1,0 +1,38 @@
+{
+ "answer": "```python\ndef flatten(nested):\n    \"\"\"\n    递归展开只含列表的嵌套结构，返回元素列表。\n    返回顺序与输入顺序一致。\n    空列表返回空列表。\n    函数不得修改 nested。\n    \"\"\"\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n```",
+ "ttft_s": 4.73,
+ "wall_s": 27.052,
+ "finish_reason": "stop",
+ "answer_sha256": "41baef600ec43641a6a7af95ddec0890e578c69deebe09d3f762af5842610061",
+ "usage": {
+  "completion_tokens": 102,
+  "prompt_tokens": 102,
+  "total_tokens": 204,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 102,
+  "prompt_ms": 4560.704,
+  "prompt_per_token_ms": 44.712784313725486,
+  "prompt_per_second": 22.364968215433407,
+  "predicted_n": 102,
+  "predicted_ms": 22320.096,
+  "predicted_per_token_ms": 218.8244705882353,
+  "predicted_per_second": 4.569872817751321,
+  "draft_n": 99,
+  "draft_n_accepted": 69
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

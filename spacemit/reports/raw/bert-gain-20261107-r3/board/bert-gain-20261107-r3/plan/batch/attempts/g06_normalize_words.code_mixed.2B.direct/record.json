@@ -1,0 +1,32 @@
+{
+ "case_id": "g06_normalize_words.code_mixed",
+ "pair_id": "g06_normalize_words.code_mixed.2B",
+ "group": "g06_normalize_words",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "2B",
+ "arm": "direct",
+ "text": "Task: implement this pure function.\n```python\ndef normalize_words(text):\n    ...\n```\nnormalize_words(text) 按空白字符切分 text。切分结果转为小写，再用单个空格连接并返回。空字符串返回空字符串。只含空白的字符串也返回空字符串。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef normalize_words(text):\n    if not text:\n        return \"\"\n    words = text.split()\n    return \" \".join(word.lower() for word in words)\n```",
+ "answer_sha256": "7a96a73f7d24c9429dd73b51702941e56d5f9b016a37dea97981ad862833e843",
+ "prompt_tokens": 109,
+ "completion_tokens": 42,
+ "wall_s": 14.148,
+ "ttft_s": 4.891,
+ "prompt_ms": 4728.133,
+ "predicted_ms": 9255.931,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 4,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 8.32
+}

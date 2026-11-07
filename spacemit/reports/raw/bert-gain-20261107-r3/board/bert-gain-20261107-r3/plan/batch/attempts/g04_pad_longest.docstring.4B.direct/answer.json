@@ -1,0 +1,36 @@
+{
+ "answer": "def pad_longest(left, right, fill):\n    \"\"\"\n    按位置把两个列表配成二元组，配对在较长的列表结束时停止。\n    较短的列表缺少的位置用 fill 补齐。\n    返回二元组的列表。两个空列表返回空列表。\n    函数不得修改两个输入。\n    \"\"\"\n    result = []\n    for i in range(max(len(left), len(right))):\n        if i < len(left):\n            result.append((left[i], right[i]))\n        else:\n            result.append((fill, right[i]))\n    return result",
+ "ttft_s": 13.417,
+ "wall_s": 71.907,
+ "finish_reason": "stop",
+ "answer_sha256": "6752a93fd87632ac9f893132396ce1e2c87b55dc19bb76414e44e62307c76ec3",
+ "usage": {
+  "completion_tokens": 130,
+  "prompt_tokens": 121,
+  "total_tokens": 251,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 121,
+  "prompt_ms": 13267.881,
+  "prompt_per_token_ms": 109.65190909090909,
+  "prompt_per_second": 9.119768258397857,
+  "predicted_n": 130,
+  "predicted_ms": 58487.884,
+  "predicted_per_token_ms": 449.9068,
+  "predicted_per_second": 2.2226825644777986
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

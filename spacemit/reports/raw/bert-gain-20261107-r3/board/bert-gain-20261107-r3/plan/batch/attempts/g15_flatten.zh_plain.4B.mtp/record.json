@@ -1,0 +1,32 @@
+{
+ "case_id": "g15_flatten.zh_plain",
+ "pair_id": "g15_flatten.zh_plain.4B",
+ "group": "g15_flatten",
+ "split": "test",
+ "variant": "zh_plain",
+ "model": "4B",
+ "arm": "mtp",
+ "text": "实现 Python 纯函数 flatten。flatten(nested) 递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+ "complete": true,
+ "answer": "def flatten(nested):\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result",
+ "answer_sha256": "4c53deacc1d2d0b5dbd0038f5d53000cd9cdf205ab1caccae09894953bda43fb",
+ "prompt_tokens": 96,
+ "completion_tokens": 48,
+ "wall_s": 26.557,
+ "ttft_s": 11.493,
+ "prompt_ms": 11343.974,
+ "predicted_ms": 15061.165,
+ "draft_n": 36,
+ "draft_n_accepted": 36,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.888
+}

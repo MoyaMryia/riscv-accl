@@ -1,0 +1,36 @@
+{
+ "answer": "def join_paths(parts):\n    \"\"\"\n    将字符串列表拼成路径。空字符串和 `.` 片段丢弃。剩余片段用单个斜杠连接。\n    结果去掉首尾斜杠。`..` 片段原样保留。空输入返回空字符串。\n    函数不得修改 parts。\n    \"\"\"\n    if not parts:\n        return \"\"\n    result = []\n    for part in parts:\n        if part == \"\" or part == \".\":\n            continue\n        elif part == \"..\":\n            result.append(part)\n        else:\n            result.append(part)\n    cleaned = []\n    i = 0\n    while i < len(result):\n        if result[i] == \"..\":\n            if i > 0 and result[i - 1] == \"..\":\n                cleaned.append(result[i])\n                i += 1\n            else:\n                cleaned.append(result[i])\n                i += 1\n        else:\n            cleaned.append(result[i])\n            i += 1\n    if not cleaned:\n        return \"\"\n    path = \"/\".join(cleaned)\n    if path.startswith(\"/\"):\n        path = path[1",
+ "ttft_s": 13.515,
+ "wall_s": 132.789,
+ "finish_reason": "length",
+ "answer_sha256": "65d2f2fa45c0752b366b1a4f0f77ff5d857c6aa794c99bdf220eb34bc03472c2",
+ "usage": {
+  "completion_tokens": 256,
+  "prompt_tokens": 122,
+  "total_tokens": 378,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 122,
+  "prompt_ms": 13362.401,
+  "prompt_per_token_ms": 109.52787704918033,
+  "prompt_per_second": 9.130095706602429,
+  "predicted_n": 256,
+  "predicted_ms": 119271.608,
+  "predicted_per_token_ms": 465.90471875,
+  "predicted_per_second": 2.1463616051860392
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

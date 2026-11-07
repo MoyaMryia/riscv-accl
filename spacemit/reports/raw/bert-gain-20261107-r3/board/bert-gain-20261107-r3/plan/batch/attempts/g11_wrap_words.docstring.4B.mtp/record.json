@@ -1,0 +1,32 @@
+{
+ "case_id": "g11_wrap_words.docstring",
+ "pair_id": "g11_wrap_words.docstring.4B",
+ "group": "g11_wrap_words",
+ "split": "dev",
+ "variant": "docstring",
+ "model": "4B",
+ "arm": "mtp",
+ "text": "有一个小工具需要补全实现。wrap_words(text, width) 按单词贪心折行，返回行列表。每行最多 width 个字符。单词之间用一个空格。单词长度超过 width 时独占一行。width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "def wrap_words(text, width):\n    \"\"\"\n    按单词贪心折行，返回行列表。每行最多 width 个字符。\n    单词之间用一个空格。单词长度超过 width 时独占一行。\n    width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。\n    \"\"\"\n    if not isinstance(width, int) or width <= 0:\n        raise ValueError(\"width 必须是正整数\")\n    \n    if not text:\n        return []\n    \n    lines = []\n    current_line = \"\"\n    \n    words = text.split()\n    \n    for word in words:\n        if len(word) > width:\n            lines.append(word)\n            current_line = \"\"\n        else:\n            if current_line:\n                if len(current_line) + 1 + len(word) > width:\n                    lines.append(current_line)\n                    current_line = word\n                else:\n                    current_line += \" \" + word\n            else:\n                current_line = word\n    \n    if current_line:\n        lines.append(current_line)\n    \n    return lines",
+ "answer_sha256": "0289ca8e8a5cacd5000e43eeb95b1adf41b95d08ec8793eda019578948b5707b",
+ "prompt_tokens": 122,
+ "completion_tokens": 238,
+ "wall_s": 131.179,
+ "ttft_s": 13.727,
+ "prompt_ms": 13570.529,
+ "predicted_ms": 117451.0,
+ "draft_n": 216,
+ "draft_n_accepted": 166,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 6,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.889
+}

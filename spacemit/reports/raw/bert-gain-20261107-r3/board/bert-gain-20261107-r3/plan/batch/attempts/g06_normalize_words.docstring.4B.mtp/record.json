@@ -1,0 +1,32 @@
+{
+ "case_id": "g06_normalize_words.docstring",
+ "pair_id": "g06_normalize_words.docstring.4B",
+ "group": "g06_normalize_words",
+ "split": "train",
+ "variant": "docstring",
+ "model": "4B",
+ "arm": "mtp",
+ "text": "有一个小工具需要补全实现。normalize_words(text) 按空白字符切分 text。切分结果转为小写，再用单个空格连接并返回。空字符串返回空字符串。只含空白的字符串也返回空字符串。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "def normalize_words(text):\n    \"\"\"按空白字符切分文本，转为小写并用单个空格连接返回；空字符串或仅含空白的字符串返回空字符串。\"\"\"\n    if not text or not text.strip():\n        return \"\"\n    words = text.split()\n    return \" \".join(word.lower() for word in words)",
+ "answer_sha256": "09eeb94c7ee53b3bb117e94f14104b8a26741bb510513bc97fd6d55c497a7bc3",
+ "prompt_tokens": 108,
+ "completion_tokens": 73,
+ "wall_s": 54.225,
+ "ttft_s": 12.576,
+ "prompt_ms": 12425.119,
+ "predicted_ms": 41646.78,
+ "draft_n": 75,
+ "draft_n_accepted": 48,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 4,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.845
+}

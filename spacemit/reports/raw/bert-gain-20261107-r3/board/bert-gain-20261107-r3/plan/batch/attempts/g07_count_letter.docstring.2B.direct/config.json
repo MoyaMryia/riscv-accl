@@ -1,0 +1,88 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g07_count_letter.docstring.2B.direct",
+ "row": {
+  "id": "g07_count_letter.docstring.2B.direct",
+  "pair_id": "g07_count_letter.docstring.2B",
+  "case_id": "g07_count_letter.docstring",
+  "group": "g07_count_letter",
+  "split": "train",
+  "variant": "docstring",
+  "model": "2B",
+  "arm": "direct",
+  "text": "有一个小工具需要补全实现。count_letter(text, letter) 统计 letter 在 text 中出现的次数。比较区分大小写。letter 必须是长度为 1 的字符串，否则抛出 ValueError。空 text 返回 0。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+  "functions": [
+   "count_letter"
+  ],
+  "tests": [
+   {
+    "call": [
+     "count_letter",
+     "AabA",
+     "A"
+    ],
+    "expect": 2
+   },
+   {
+    "call": [
+     "count_letter",
+     "AabA",
+     "a"
+    ],
+    "expect": 1
+   },
+   {
+    "call": [
+     "count_letter",
+     "",
+     "x"
+    ],
+    "expect": 0
+   },
+   {
+    "call": [
+     "count_letter",
+     "🙂🙂",
+     "🙂"
+    ],
+    "expect": 2
+   },
+   {
+    "raises": [
+     "count_letter",
+     "abc",
+     "ab"
+    ]
+   },
+   {
+    "raises": [
+     "count_letter",
+     "abc",
+     ""
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

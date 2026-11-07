@@ -1,0 +1,134 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g04_pad_longest.code_mixed.2B.mtp",
+ "row": {
+  "id": "g04_pad_longest.code_mixed.2B.mtp",
+  "pair_id": "g04_pad_longest.code_mixed.2B",
+  "case_id": "g04_pad_longest.code_mixed",
+  "group": "g04_pad_longest",
+  "split": "train",
+  "variant": "code_mixed",
+  "model": "2B",
+  "arm": "mtp",
+  "text": "Task: implement this pure function.\n```python\ndef pad_longest(left, right, fill):\n    ...\n```\npad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 Return only Python source. 不要输出说明文字。",
+  "functions": [
+   "pad_longest"
+  ],
+  "tests": [
+   {
+    "call": [
+     "pad_longest",
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      "a"
+     ],
+     0
+    ],
+    "expect": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   {
+    "call": [
+     "pad_longest",
+     [],
+     [
+      "x",
+      "y"
+     ],
+     null
+    ],
+    "expect": [
+     [
+      null,
+      "x"
+     ],
+     [
+      null,
+      "y"
+     ]
+    ]
+   },
+   {
+    "call": [
+     "pad_longest",
+     [],
+     [],
+     9
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "pad_longest",
+     [
+      1
+     ],
+     [
+      2
+     ],
+     0
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   {
+    "call": [
+     "pad_longest",
+     [
+      "a"
+     ],
+     [],
+     "-"
+    ],
+    "expect": [
+     [
+      "a",
+      "-"
+     ]
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

@@ -1,0 +1,36 @@
+{
+ "answer": "```python\ndef split_total(total, parts):\n    \"\"\"\n    将非负整数 total 分成 parts 份，使得各份之和等于 total，\n    且任意两份最多相差 1，较大的份在前。\n    参数不合规时抛出 ValueError。\n    \"\"\"\n    if total < 0:\n        raise ValueError(\"total 必须是非负整数\")\n    if parts <= 0:\n        raise ValueError(\"parts 必须是正整数\")\n    if total == 0:\n        if parts == 1:\n            return [0]\n        else:\n            raise ValueError(\"当 total 为 0 且 parts > 1 时，无法满足条件\")\n    \n    # 计算每份的平均值\n    avg = total // parts\n    remainder = total % parts\n    \n    # 构造结果列表\n    result = []\n    for i in range(parts):\n        if i < remainder:\n            result.append(avg + 1)\n        else:\n            result.append(avg)\n    \n    # 验证是否满足条件：任意两份最多相差 1，较大的在前\n    # 由于构造方式，相邻元素最多相差 1，但",
+ "ttft_s": 5.26,
+ "wall_s": 63.399,
+ "finish_reason": "length",
+ "answer_sha256": "bb3270dfcf47d3da03f2aaa9a54f8340429d8a9c8935cb51d0bc5f60c69c00e9",
+ "usage": {
+  "completion_tokens": 256,
+  "prompt_tokens": 117,
+  "total_tokens": 373,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 117,
+  "prompt_ms": 5101.817,
+  "prompt_per_token_ms": 43.605273504273505,
+  "prompt_per_second": 22.93300602510831,
+  "predicted_n": 256,
+  "predicted_ms": 58136.061,
+  "predicted_per_token_ms": 227.09398828125,
+  "predicted_per_second": 4.403463110443619
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "case_id": "g13_rotate_left.docstring",
+ "pair_id": "g13_rotate_left.docstring.2B",
+ "group": "g13_rotate_left",
+ "split": "test",
+ "variant": "docstring",
+ "model": "2B",
+ "arm": "direct",
+ "text": "有一个小工具需要补全实现。rotate_left(values, shift) 把列表向左循环移动 shift 个位置，返回新列表。shift 是整数。负的 shift 表示向右移动。空列表返回空列表。函数不得修改 values。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef rotate_left(values, shift):\n    if not values:\n        return []\n    n = len(values)\n    shift = shift % n\n    if shift < 0:\n        shift = shift % n + n\n    return values[shift:] + values[:shift]\n```",
+ "answer_sha256": "0aea7087fad0dee861627c3a5d8f1e0f40a16917b39c08239dfdeb22969560da",
+ "prompt_tokens": 110,
+ "completion_tokens": 66,
+ "wall_s": 19.693,
+ "ttft_s": 4.83,
+ "prompt_ms": 4665.681,
+ "predicted_ms": 14861.899,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 8.325
+}

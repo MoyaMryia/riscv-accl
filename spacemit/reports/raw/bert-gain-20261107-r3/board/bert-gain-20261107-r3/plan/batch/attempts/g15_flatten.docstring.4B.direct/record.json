@@ -1,0 +1,32 @@
+{
+ "case_id": "g15_flatten.docstring",
+ "pair_id": "g15_flatten.docstring.4B",
+ "group": "g15_flatten",
+ "split": "test",
+ "variant": "docstring",
+ "model": "4B",
+ "arm": "direct",
+ "text": "有一个小工具需要补全实现。flatten(nested) 递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "def flatten(nested):\n    \"\"\"递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。\"\"\"\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result",
+ "answer_sha256": "29c2b5106458a933d0b6d82b555e7fd8a191d4df7a0b25bf5c501efc6b3d5807",
+ "prompt_tokens": 102,
+ "completion_tokens": 83,
+ "wall_s": 48.602,
+ "ttft_s": 11.341,
+ "prompt_ms": 11186.183,
+ "predicted_ms": 37259.259,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.891
+}

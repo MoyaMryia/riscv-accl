@@ -1,0 +1,32 @@
+{
+ "case_id": "g09_transpose.docstring",
+ "pair_id": "g09_transpose.docstring.4B",
+ "group": "g09_transpose",
+ "split": "dev",
+ "variant": "docstring",
+ "model": "4B",
+ "arm": "mtp",
+ "text": "有一个小工具需要补全实现。transpose(matrix) 返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "def transpose(matrix):\n    \"\"\"返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。\"\"\"\n    if not matrix:\n        return []\n    if not matrix[0]:\n        return []\n    rows = len(matrix)\n    cols = len(matrix[0])\n    result = []\n    for c in range(cols):\n        row = []\n        for r in range(rows):\n            row.append(matrix[r][c])\n        result.append(row)\n    return result",
+ "answer_sha256": "47039eccbdbe0d6e04d481a94269228818c804267e89bd2b81a71cecc5231716",
+ "prompt_tokens": 102,
+ "completion_tokens": 124,
+ "wall_s": 73.95,
+ "ttft_s": 11.662,
+ "prompt_ms": 11508.011,
+ "predicted_ms": 62286.132,
+ "draft_n": 117,
+ "draft_n_accepted": 85,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 4,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "IndexError: list index out of range"
+ },
+ "startup_s": 16.343
+}

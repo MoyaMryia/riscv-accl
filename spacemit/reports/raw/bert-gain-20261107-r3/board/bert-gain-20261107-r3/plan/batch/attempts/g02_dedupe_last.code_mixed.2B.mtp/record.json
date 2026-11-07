@@ -1,0 +1,32 @@
+{
+ "case_id": "g02_dedupe_last.code_mixed",
+ "pair_id": "g02_dedupe_last.code_mixed.2B",
+ "group": "g02_dedupe_last",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "2B",
+ "arm": "mtp",
+ "text": "Task: implement this pure function.\n```python\ndef dedupe_last(items):\n    ...\n```\ndedupe_last(items) 删除重复元素，只保留每个值最后一次出现。结果的顺序是各值最后一次出现的顺序。空列表返回空列表。元素是整数或字符串。函数不得修改 items。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef dedupe_last(items):\n    if not items:\n        return []\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n        else:\n            # 如果已存在，则保留最后一次出现的顺序，即不添加到结果\n            pass\n    return result\n```",
+ "answer_sha256": "9a25735e94ad3f677aced902398a10316992400e7fdaf1924a62fc6df90baf39",
+ "prompt_tokens": 111,
+ "completion_tokens": 89,
+ "wall_s": 23.678,
+ "ttft_s": 5.016,
+ "prompt_ms": 4858.82,
+ "predicted_ms": 18660.14,
+ "draft_n": 81,
+ "draft_n_accepted": 61,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 0,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "AssertionError: 第 1 项输出不同"
+ },
+ "startup_s": 8.267
+}

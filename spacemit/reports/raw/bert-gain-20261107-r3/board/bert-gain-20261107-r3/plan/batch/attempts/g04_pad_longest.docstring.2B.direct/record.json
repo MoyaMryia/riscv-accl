@@ -1,0 +1,32 @@
+{
+ "case_id": "g04_pad_longest.docstring",
+ "pair_id": "g04_pad_longest.docstring.2B",
+ "group": "g04_pad_longest",
+ "split": "train",
+ "variant": "docstring",
+ "model": "2B",
+ "arm": "direct",
+ "text": "有一个小工具需要补全实现。pad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef pad_longest(left, right, fill):\n    \"\"\"\n    按位置把两个列表配成二元组。配对在较长的列表结束时停止。\n    较短的列表缺少的位置用 fill 补齐。返回二元组的列表。\n    两个空列表返回空列表。函数不得修改两个输入。\n    \"\"\"\n    if not left:\n        return []\n    if not right:\n        return [(l, fill) for l in left]\n    \n    max_len = max(len(left), len(right))\n    result = []\n    for i in range(max_len):\n        if i < len(left):\n            result.append((left[i], right[i]))\n        else:\n            result.append((left[i], fill))\n    return result\n```",
+ "answer_sha256": "37176f52093ad84fbb9f3aaa47c22f4b29092fba2842170660ec55780db1c41b",
+ "prompt_tokens": 121,
+ "completion_tokens": 169,
+ "wall_s": 43.855,
+ "ttft_s": 5.367,
+ "prompt_ms": 5207.021,
+ "predicted_ms": 38486.507,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 0,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "IndexError: list index out of range"
+ },
+ "startup_s": 8.268
+}

@@ -1,0 +1,32 @@
+{
+ "case_id": "g13_rotate_left.zh_plain",
+ "pair_id": "g13_rotate_left.zh_plain.4B",
+ "group": "g13_rotate_left",
+ "split": "test",
+ "variant": "zh_plain",
+ "model": "4B",
+ "arm": "direct",
+ "text": "实现 Python 纯函数 rotate_left。rotate_left(values, shift) 把列表向左循环移动 shift 个位置，返回新列表。shift 是整数。负的 shift 表示向右移动。空列表返回空列表。函数不得修改 values。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+ "complete": true,
+ "answer": "def rotate_left(values, shift):\n    if not values:\n        return []\n    n = len(values)\n    shift = shift % n\n    return values[shift:] + values[:shift]",
+ "answer_sha256": "c2a3b4df59f042211ed0b550dd5ab6e7581394190c07012436231720090eef6b",
+ "prompt_tokens": 105,
+ "completion_tokens": 44,
+ "wall_s": 31.374,
+ "ttft_s": 11.877,
+ "prompt_ms": 11724.611,
+ "predicted_ms": 19495.974,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.841
+}

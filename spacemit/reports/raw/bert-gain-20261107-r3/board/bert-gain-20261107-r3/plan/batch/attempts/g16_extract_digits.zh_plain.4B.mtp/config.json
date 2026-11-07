@@ -1,0 +1,77 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g16_extract_digits.zh_plain.4B.mtp",
+ "row": {
+  "id": "g16_extract_digits.zh_plain.4B.mtp",
+  "pair_id": "g16_extract_digits.zh_plain.4B",
+  "case_id": "g16_extract_digits.zh_plain",
+  "group": "g16_extract_digits",
+  "split": "test",
+  "variant": "zh_plain",
+  "model": "4B",
+  "arm": "mtp",
+  "text": "实现 Python 纯函数 extract_digits。extract_digits(text) 返回 text 中每个数字字符对应的整数，返回顺序与 text 相同。没有数字字符时返回空列表。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+  "functions": [
+   "extract_digits"
+  ],
+  "tests": [
+   {
+    "call": [
+     "extract_digits",
+     "a1b23c"
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "call": [
+     "extract_digits",
+     ""
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "extract_digits",
+     "x"
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "extract_digits",
+     "9a0"
+    ],
+    "expect": [
+     9,
+     0
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

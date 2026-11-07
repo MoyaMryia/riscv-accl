@@ -1,0 +1,36 @@
+{
+ "answer": "def transpose(matrix):\n    if not matrix:\n        return []\n    \n    if not matrix[0]:\n        return []\n    \n    rows = len(matrix)\n    cols = len(matrix[0])\n    \n    for row in matrix:\n        if len(row) != cols:\n            raise ValueError(\"各行的长度必须相同\")\n    \n    result = []\n    for c in range(cols):\n        new_row = []\n        for r in range(rows):\n            new_row.append(matrix[r][c])\n        result.append(new_row)\n    \n    return result",
+ "ttft_s": 10.881,
+ "wall_s": 66.27,
+ "finish_reason": "stop",
+ "answer_sha256": "3186bda19fa4090cc5539ccd67e4dcd72a6223d0f8fe3d57770e139691df74c1",
+ "usage": {
+  "completion_tokens": 123,
+  "prompt_tokens": 96,
+  "total_tokens": 219,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 96,
+  "prompt_ms": 10724.13,
+  "prompt_per_token_ms": 111.70968749999999,
+  "prompt_per_second": 8.951775109029825,
+  "predicted_n": 123,
+  "predicted_ms": 55387.466,
+  "predicted_per_token_ms": 450.3046016260163,
+  "predicted_per_second": 2.2207190341583782
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "answer": "```python\ndef wrap_words(text, width):\n    if not text:\n        return []\n    if width <= 0:\n        raise ValueError(\"width must be a positive integer\")\n    words = text.split()\n    if not words:\n        return []\n    result = []\n    current_line = []\n    for word in words:\n        if len(current_line) + len(word) + 1 <= width:\n            current_line.append(word)\n        else:\n            result.append(\" \".join(current_line))\n            current_line = [word]\n    if current_line:\n        result.append(\" \".join(current_line))\n    return result\n```",
+ "ttft_s": 5.692,
+ "wall_s": 33.851,
+ "finish_reason": "stop",
+ "answer_sha256": "b2b2718d40584b89c8a712d428c89cb10ee9cb6b4a0cae1c8415525ff6b8c580",
+ "usage": {
+  "completion_tokens": 144,
+  "prompt_tokens": 125,
+  "total_tokens": 269,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 125,
+  "prompt_ms": 5526.729,
+  "prompt_per_token_ms": 44.213832000000004,
+  "prompt_per_second": 22.617356486992577,
+  "predicted_n": 144,
+  "predicted_ms": 28157.233,
+  "predicted_per_token_ms": 195.53634027777778,
+  "predicted_per_second": 5.114138878632002,
+  "draft_n": 117,
+  "draft_n_accepted": 104
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

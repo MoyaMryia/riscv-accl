@@ -1,0 +1,32 @@
+{
+ "case_id": "g10_join_paths.code_mixed",
+ "pair_id": "g10_join_paths.code_mixed.4B",
+ "group": "g10_join_paths",
+ "split": "dev",
+ "variant": "code_mixed",
+ "model": "4B",
+ "arm": "direct",
+ "text": "Task: implement this pure function.\n```python\ndef join_paths(parts):\n    ...\n```\njoin_paths(parts) 把字符串列表拼成路径。空字符串和 `.` 片段丢弃。剩余片段用单个斜杠连接。结果去掉首尾斜杠。`..` 片段原样保留。空输入返回空字符串。函数不得修改 parts。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "def join_paths(parts):\n    result = []\n    for part in parts:\n        if part == '' or part == '.':\n            continue\n        elif part == '..':\n            result.append(part)\n        else:\n            if result and result[-1] == '..':\n                result.append(part)\n            else:\n                result.append(part)\n    \n    if not result:\n        return ''\n    \n    path_parts = []\n    for i in range(len(result)):\n        if i == 0:\n            if result[i] == '..':\n                path_parts.append(result[i])\n            else:\n                path_parts.append(result[i])\n        elif i == len(result) - 1:\n            if result[i] == '..':\n                path_parts.append(result[i])\n            else:\n                path_parts.append(result[i])\n        else:\n            if result[i] == '..':\n                path_parts.append(result[i])\n            else:\n                path_parts.append(result[i])\n    \n    return '/'.join(path_parts)",
+ "answer_sha256": "49c0899b1220439da45d89b35ffaba898ebde46b99dc0384738821344c4afdb4",
+ "prompt_tokens": 123,
+ "completion_tokens": 225,
+ "wall_s": 116.24,
+ "ttft_s": 13.516,
+ "prompt_ms": 13363.27,
+ "predicted_ms": 102722.109,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 1,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "AssertionError: 第 2 项输出不同"
+ },
+ "startup_s": 15.89
+}

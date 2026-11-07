@@ -1,0 +1,1267 @@
+{
+ "schema": 1,
+ "domain": "python-pure-functions",
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "variants": [
+  "zh_plain",
+  "code_mixed",
+  "docstring"
+ ],
+ "groups": [
+  {
+   "group": "g01_chunk",
+   "split": "train",
+   "functions": [
+    "chunk"
+   ],
+   "tests": [
+    {
+     "call": [
+      "chunk",
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     "expect": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       5
+      ]
+     ]
+    },
+    {
+     "call": [
+      "chunk",
+      [],
+      3
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "chunk",
+      [
+       1,
+       2
+      ],
+      5
+     ],
+     "expect": [
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "call": [
+      "chunk",
+      [
+       1,
+       2,
+       3
+      ],
+      3
+     ],
+     "expect": [
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "raises": [
+      "chunk",
+      [
+       1,
+       2
+      ],
+      0
+     ]
+    },
+    {
+     "raises": [
+      "chunk",
+      [
+       1
+      ],
+      2.5
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 chunk。chunk(items, size) 按顺序把列表 items 切成连续的子列表。每个子列表最多有 size 个元素，最后一段可以更短。size 必须是正整数，否则抛出 ValueError。空列表返回空列表。函数不得修改 items。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef chunk(items, size):\n    ...\n```\nchunk(items, size) 按顺序把列表 items 切成连续的子列表。每个子列表最多有 size 个元素，最后一段可以更短。size 必须是正整数，否则抛出 ValueError。空列表返回空列表。函数不得修改 items。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。chunk(items, size) 按顺序把列表 items 切成连续的子列表。每个子列表最多有 size 个元素，最后一段可以更短。size 必须是正整数，否则抛出 ValueError。空列表返回空列表。函数不得修改 items。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g02_dedupe_last",
+   "split": "train",
+   "functions": [
+    "dedupe_last"
+   ],
+   "tests": [
+    {
+     "call": [
+      "dedupe_last",
+      [
+       3,
+       1,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expect": [
+      3,
+      2,
+      1
+     ]
+    },
+    {
+     "call": [
+      "dedupe_last",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "dedupe_last",
+      [
+       5
+      ]
+     ],
+     "expect": [
+      5
+     ]
+    },
+    {
+     "call": [
+      "dedupe_last",
+      [
+       "a",
+       "b",
+       "a"
+      ]
+     ],
+     "expect": [
+      "b",
+      "a"
+     ]
+    },
+    {
+     "call": [
+      "dedupe_last",
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expect": [
+      1
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 dedupe_last。dedupe_last(items) 删除重复元素，只保留每个值最后一次出现。结果的顺序是各值最后一次出现的顺序。空列表返回空列表。元素是整数或字符串。函数不得修改 items。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef dedupe_last(items):\n    ...\n```\ndedupe_last(items) 删除重复元素，只保留每个值最后一次出现。结果的顺序是各值最后一次出现的顺序。空列表返回空列表。元素是整数或字符串。函数不得修改 items。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。dedupe_last(items) 删除重复元素，只保留每个值最后一次出现。结果的顺序是各值最后一次出现的顺序。空列表返回空列表。元素是整数或字符串。函数不得修改 items。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g03_prefix_sums",
+   "split": "train",
+   "functions": [
+    "prefix_sums"
+   ],
+   "tests": [
+    {
+     "call": [
+      "prefix_sums",
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expect": [
+      1,
+      3,
+      6
+     ]
+    },
+    {
+     "call": [
+      "prefix_sums",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "prefix_sums",
+      [
+       5
+      ]
+     ],
+     "expect": [
+      5
+     ]
+    },
+    {
+     "call": [
+      "prefix_sums",
+      [
+       -1,
+       1,
+       -1
+      ]
+     ],
+     "expect": [
+      -1,
+      0,
+      -1
+     ]
+    },
+    {
+     "call": [
+      "prefix_sums",
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expect": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 prefix_sums。prefix_sums(values) 返回前缀和列表。第 i 项等于 values 前 i+1 项之和。空列表返回空列表。只处理整数。函数不得修改 values。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef prefix_sums(values):\n    ...\n```\nprefix_sums(values) 返回前缀和列表。第 i 项等于 values 前 i+1 项之和。空列表返回空列表。只处理整数。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。prefix_sums(values) 返回前缀和列表。第 i 项等于 values 前 i+1 项之和。空列表返回空列表。只处理整数。函数不得修改 values。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g04_pad_longest",
+   "split": "train",
+   "functions": [
+    "pad_longest"
+   ],
+   "tests": [
+    {
+     "call": [
+      "pad_longest",
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       "a"
+      ],
+      0
+     ],
+     "expect": [
+      [
+       1,
+       "a"
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ]
+     ]
+    },
+    {
+     "call": [
+      "pad_longest",
+      [],
+      [
+       "x",
+       "y"
+      ],
+      null
+     ],
+     "expect": [
+      [
+       null,
+       "x"
+      ],
+      [
+       null,
+       "y"
+      ]
+     ]
+    },
+    {
+     "call": [
+      "pad_longest",
+      [],
+      [],
+      9
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "pad_longest",
+      [
+       1
+      ],
+      [
+       2
+      ],
+      0
+     ],
+     "expect": [
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "call": [
+      "pad_longest",
+      [
+       "a"
+      ],
+      [],
+      "-"
+     ],
+     "expect": [
+      [
+       "a",
+       "-"
+      ]
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 pad_longest。pad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef pad_longest(left, right, fill):\n    ...\n```\npad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。pad_longest(left, right, fill) 按位置把两个列表配成二元组。配对在较长的列表结束时停止。较短的列表缺少的位置用 fill 补齐。返回二元组的列表。两个空列表返回空列表。函数不得修改两个输入。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g05_split_total",
+   "split": "train",
+   "functions": [
+    "split_total"
+   ],
+   "tests": [
+    {
+     "call": [
+      "split_total",
+      10,
+      3
+     ],
+     "expect": [
+      4,
+      3,
+      3
+     ]
+    },
+    {
+     "call": [
+      "split_total",
+      0,
+      4
+     ],
+     "expect": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "call": [
+      "split_total",
+      7,
+      1
+     ],
+     "expect": [
+      7
+     ]
+    },
+    {
+     "call": [
+      "split_total",
+      2,
+      5
+     ],
+     "expect": [
+      1,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "raises": [
+      "split_total",
+      5,
+      0
+     ]
+    },
+    {
+     "raises": [
+      "split_total",
+      -1,
+      2
+     ]
+    },
+    {
+     "raises": [
+      "split_total",
+      5,
+      2.0
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 split_total。split_total(total, parts) 把非负整数 total 分成 parts 份。各份之和等于 total。任意两份最多相差 1，较大的份在前。parts 必须是正整数。total 必须是非负整数。参数不合规时函数抛出 ValueError。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef split_total(total, parts):\n    ...\n```\nsplit_total(total, parts) 把非负整数 total 分成 parts 份。各份之和等于 total。任意两份最多相差 1，较大的份在前。parts 必须是正整数。total 必须是非负整数。参数不合规时函数抛出 ValueError。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。split_total(total, parts) 把非负整数 total 分成 parts 份。各份之和等于 total。任意两份最多相差 1，较大的份在前。parts 必须是正整数。total 必须是非负整数。参数不合规时函数抛出 ValueError。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g06_normalize_words",
+   "split": "train",
+   "functions": [
+    "normalize_words"
+   ],
+   "tests": [
+    {
+     "call": [
+      "normalize_words",
+      "  Hello\tWORLD  "
+     ],
+     "expect": "hello world"
+    },
+    {
+     "call": [
+      "normalize_words",
+      ""
+     ],
+     "expect": ""
+    },
+    {
+     "call": [
+      "normalize_words",
+      "   "
+     ],
+     "expect": ""
+    },
+    {
+     "call": [
+      "normalize_words",
+      "a\nb  c"
+     ],
+     "expect": "a b c"
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 normalize_words。normalize_words(text) 按空白字符切分 text。切分结果转为小写，再用单个空格连接并返回。空字符串返回空字符串。只含空白的字符串也返回空字符串。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef normalize_words(text):\n    ...\n```\nnormalize_words(text) 按空白字符切分 text。切分结果转为小写，再用单个空格连接并返回。空字符串返回空字符串。只含空白的字符串也返回空字符串。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。normalize_words(text) 按空白字符切分 text。切分结果转为小写，再用单个空格连接并返回。空字符串返回空字符串。只含空白的字符串也返回空字符串。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g07_count_letter",
+   "split": "train",
+   "functions": [
+    "count_letter"
+   ],
+   "tests": [
+    {
+     "call": [
+      "count_letter",
+      "AabA",
+      "A"
+     ],
+     "expect": 2
+    },
+    {
+     "call": [
+      "count_letter",
+      "AabA",
+      "a"
+     ],
+     "expect": 1
+    },
+    {
+     "call": [
+      "count_letter",
+      "",
+      "x"
+     ],
+     "expect": 0
+    },
+    {
+     "call": [
+      "count_letter",
+      "🙂🙂",
+      "🙂"
+     ],
+     "expect": 2
+    },
+    {
+     "raises": [
+      "count_letter",
+      "abc",
+      "ab"
+     ]
+    },
+    {
+     "raises": [
+      "count_letter",
+      "abc",
+      ""
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 count_letter。count_letter(text, letter) 统计 letter 在 text 中出现的次数。比较区分大小写。letter 必须是长度为 1 的字符串，否则抛出 ValueError。空 text 返回 0。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef count_letter(text, letter):\n    ...\n```\ncount_letter(text, letter) 统计 letter 在 text 中出现的次数。比较区分大小写。letter 必须是长度为 1 的字符串，否则抛出 ValueError。空 text 返回 0。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。count_letter(text, letter) 统计 letter 在 text 中出现的次数。比较区分大小写。letter 必须是长度为 1 的字符串，否则抛出 ValueError。空 text 返回 0。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g08_parse_records",
+   "split": "train",
+   "functions": [
+    "parse_records"
+   ],
+   "tests": [
+    {
+     "call": [
+      "parse_records",
+      [
+       "a=1",
+       "",
+       "b=2"
+      ]
+     ],
+     "expect": [
+      [
+       "a",
+       "1"
+      ],
+      [
+       "b",
+       "2"
+      ]
+     ]
+    },
+    {
+     "call": [
+      "parse_records",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "parse_records",
+      [
+       "x=y=z"
+      ]
+     ],
+     "expect": [
+      [
+       "x",
+       "y=z"
+      ]
+     ]
+    },
+    {
+     "call": [
+      "parse_records",
+      [
+       "a=1",
+       "   "
+      ]
+     ],
+     "expect": [
+      [
+       "a",
+       "1"
+      ]
+     ]
+    },
+    {
+     "call": [
+      "parse_records",
+      [
+       "a="
+      ]
+     ],
+     "expect": [
+      [
+       "a",
+       ""
+      ]
+     ]
+    },
+    {
+     "raises": [
+      "parse_records",
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "raises": [
+      "parse_records",
+      [
+       "=1"
+      ]
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 parse_records。parse_records(lines) 解析形如 `键=值` 的字符串列表，返回二元组的列表，顺序与输入一致。空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。值保留等号后的全部内容。函数不得修改 lines。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef parse_records(lines):\n    ...\n```\nparse_records(lines) 解析形如 `键=值` 的字符串列表，返回二元组的列表，顺序与输入一致。空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。值保留等号后的全部内容。函数不得修改 lines。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。parse_records(lines) 解析形如 `键=值` 的字符串列表，返回二元组的列表，顺序与输入一致。空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。值保留等号后的全部内容。函数不得修改 lines。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g09_transpose",
+   "split": "dev",
+   "functions": [
+    "transpose"
+   ],
+   "tests": [
+    {
+     "call": [
+      "transpose",
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "expect": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ]
+     ]
+    },
+    {
+     "call": [
+      "transpose",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "transpose",
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "expect": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    },
+    {
+     "call": [
+      "transpose",
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expect": [
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "raises": [
+      "transpose",
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 transpose。transpose(matrix) 返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef transpose(matrix):\n    ...\n```\ntranspose(matrix) 返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。transpose(matrix) 返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g10_join_paths",
+   "split": "dev",
+   "functions": [
+    "join_paths"
+   ],
+   "tests": [
+    {
+     "call": [
+      "join_paths",
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expect": "a/b"
+    },
+    {
+     "call": [
+      "join_paths",
+      [
+       "a",
+       "",
+       ".",
+       "b/"
+      ]
+     ],
+     "expect": "a/b"
+    },
+    {
+     "call": [
+      "join_paths",
+      []
+     ],
+     "expect": ""
+    },
+    {
+     "call": [
+      "join_paths",
+      [
+       "/x/",
+       "/y"
+      ]
+     ],
+     "expect": "x/y"
+    },
+    {
+     "call": [
+      "join_paths",
+      [
+       "..",
+       "a"
+      ]
+     ],
+     "expect": "../a"
+    },
+    {
+     "call": [
+      "join_paths",
+      [
+       "."
+      ]
+     ],
+     "expect": ""
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 join_paths。join_paths(parts) 把字符串列表拼成路径。空字符串和 `.` 片段丢弃。剩余片段用单个斜杠连接。结果去掉首尾斜杠。`..` 片段原样保留。空输入返回空字符串。函数不得修改 parts。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef join_paths(parts):\n    ...\n```\njoin_paths(parts) 把字符串列表拼成路径。空字符串和 `.` 片段丢弃。剩余片段用单个斜杠连接。结果去掉首尾斜杠。`..` 片段原样保留。空输入返回空字符串。函数不得修改 parts。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。join_paths(parts) 把字符串列表拼成路径。空字符串和 `.` 片段丢弃。剩余片段用单个斜杠连接。结果去掉首尾斜杠。`..` 片段原样保留。空输入返回空字符串。函数不得修改 parts。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g11_wrap_words",
+   "split": "dev",
+   "functions": [
+    "wrap_words"
+   ],
+   "tests": [
+    {
+     "call": [
+      "wrap_words",
+      "aa b cc",
+      4
+     ],
+     "expect": [
+      "aa b",
+      "cc"
+     ]
+    },
+    {
+     "call": [
+      "wrap_words",
+      "",
+      5
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "wrap_words",
+      "abcdef",
+      3
+     ],
+     "expect": [
+      "abcdef"
+     ]
+    },
+    {
+     "call": [
+      "wrap_words",
+      "aa bb",
+      5
+     ],
+     "expect": [
+      "aa bb"
+     ]
+    },
+    {
+     "call": [
+      "wrap_words",
+      "a b c d",
+      1
+     ],
+     "expect": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    },
+    {
+     "raises": [
+      "wrap_words",
+      "a",
+      0
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 wrap_words。wrap_words(text, width) 按单词贪心折行，返回行列表。每行最多 width 个字符。单词之间用一个空格。单词长度超过 width 时独占一行。width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef wrap_words(text, width):\n    ...\n```\nwrap_words(text, width) 按单词贪心折行，返回行列表。每行最多 width 个字符。单词之间用一个空格。单词长度超过 width 时独占一行。width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。wrap_words(text, width) 按单词贪心折行，返回行列表。每行最多 width 个字符。单词之间用一个空格。单词长度超过 width 时独占一行。width 必须是正整数，否则抛出 ValueError。空字符串返回空列表。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g12_counts_sorted",
+   "split": "dev",
+   "functions": [
+    "counts_sorted"
+   ],
+   "tests": [
+    {
+     "call": [
+      "counts_sorted",
+      [
+       2,
+       1,
+       2,
+       3,
+       1,
+       2
+      ]
+     ],
+     "expect": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       1
+      ]
+     ]
+    },
+    {
+     "call": [
+      "counts_sorted",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "counts_sorted",
+      [
+       "b",
+       "a",
+       "b"
+      ]
+     ],
+     "expect": [
+      [
+       "a",
+       1
+      ],
+      [
+       "b",
+       2
+      ]
+     ]
+    },
+    {
+     "call": [
+      "counts_sorted",
+      [
+       7
+      ]
+     ],
+     "expect": [
+      [
+       7,
+       1
+      ]
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 counts_sorted。counts_sorted(values) 统计每个值出现的次数。返回 `[值, 次数]` 二元组的列表，按值升序排列。空列表返回空列表。同一次调用的值类型相同，值为整数或字符串。函数不得修改 values。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef counts_sorted(values):\n    ...\n```\ncounts_sorted(values) 统计每个值出现的次数。返回 `[值, 次数]` 二元组的列表，按值升序排列。空列表返回空列表。同一次调用的值类型相同，值为整数或字符串。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。counts_sorted(values) 统计每个值出现的次数。返回 `[值, 次数]` 二元组的列表，按值升序排列。空列表返回空列表。同一次调用的值类型相同，值为整数或字符串。函数不得修改 values。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g13_rotate_left",
+   "split": "test",
+   "functions": [
+    "rotate_left"
+   ],
+   "tests": [
+    {
+     "call": [
+      "rotate_left",
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     "expect": [
+      2,
+      3,
+      4,
+      1
+     ]
+    },
+    {
+     "call": [
+      "rotate_left",
+      [],
+      5
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "rotate_left",
+      [
+       1,
+       2,
+       3
+      ],
+      -1
+     ],
+     "expect": [
+      3,
+      1,
+      2
+     ]
+    },
+    {
+     "call": [
+      "rotate_left",
+      [
+       1,
+       2
+      ],
+      4
+     ],
+     "expect": [
+      1,
+      2
+     ]
+    },
+    {
+     "call": [
+      "rotate_left",
+      [
+       1,
+       2,
+       3
+      ],
+      0
+     ],
+     "expect": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 rotate_left。rotate_left(values, shift) 把列表向左循环移动 shift 个位置，返回新列表。shift 是整数。负的 shift 表示向右移动。空列表返回空列表。函数不得修改 values。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef rotate_left(values, shift):\n    ...\n```\nrotate_left(values, shift) 把列表向左循环移动 shift 个位置，返回新列表。shift 是整数。负的 shift 表示向右移动。空列表返回空列表。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。rotate_left(values, shift) 把列表向左循环移动 shift 个位置，返回新列表。shift 是整数。负的 shift 表示向右移动。空列表返回空列表。函数不得修改 values。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g14_adjacent_sums",
+   "split": "test",
+   "functions": [
+    "adjacent_sums"
+   ],
+   "tests": [
+    {
+     "call": [
+      "adjacent_sums",
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expect": [
+      3,
+      5
+     ]
+    },
+    {
+     "call": [
+      "adjacent_sums",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "adjacent_sums",
+      [
+       4
+      ]
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "adjacent_sums",
+      [
+       -1,
+       1,
+       4
+      ]
+     ],
+     "expect": [
+      0,
+      5
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 adjacent_sums。adjacent_sums(values) 返回相邻两项之和组成的列表。结果长度比 values 少 1。少于两项的输入返回空列表。只处理整数。函数不得修改 values。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef adjacent_sums(values):\n    ...\n```\nadjacent_sums(values) 返回相邻两项之和组成的列表。结果长度比 values 少 1。少于两项的输入返回空列表。只处理整数。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。adjacent_sums(values) 返回相邻两项之和组成的列表。结果长度比 values 少 1。少于两项的输入返回空列表。只处理整数。函数不得修改 values。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g15_flatten",
+   "split": "test",
+   "functions": [
+    "flatten"
+   ],
+   "tests": [
+    {
+     "call": [
+      "flatten",
+      [
+       [
+        1,
+        [
+         2,
+         [
+          3
+         ]
+        ]
+       ],
+       []
+      ]
+     ],
+     "expect": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "call": [
+      "flatten",
+      []
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "flatten",
+      [
+       [],
+       [
+        []
+       ]
+      ]
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "flatten",
+      [
+       1,
+       2
+      ]
+     ],
+     "expect": [
+      1,
+      2
+     ]
+    },
+    {
+     "call": [
+      "flatten",
+      [
+       [
+        "a"
+       ],
+       [
+        [
+         "b"
+        ]
+       ]
+      ]
+     ],
+     "expect": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 flatten。flatten(nested) 递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef flatten(nested):\n    ...\n```\nflatten(nested) 递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。flatten(nested) 递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  },
+  {
+   "group": "g16_extract_digits",
+   "split": "test",
+   "functions": [
+    "extract_digits"
+   ],
+   "tests": [
+    {
+     "call": [
+      "extract_digits",
+      "a1b23c"
+     ],
+     "expect": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "call": [
+      "extract_digits",
+      ""
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "extract_digits",
+      "x"
+     ],
+     "expect": []
+    },
+    {
+     "call": [
+      "extract_digits",
+      "9a0"
+     ],
+     "expect": [
+      9,
+      0
+     ]
+    }
+   ],
+   "variants": {
+    "zh_plain": "实现 Python 纯函数 extract_digits。extract_digits(text) 返回 text 中每个数字字符对应的整数，返回顺序与 text 相同。没有数字字符时返回空列表。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+    "code_mixed": "Task: implement this pure function.\n```python\ndef extract_digits(text):\n    ...\n```\nextract_digits(text) 返回 text 中每个数字字符对应的整数，返回顺序与 text 相同。没有数字字符时返回空列表。 Return only Python source. 不要输出说明文字。",
+    "docstring": "有一个小工具需要补全实现。extract_digits(text) 返回 text 中每个数字字符对应的整数，返回顺序与 text 相同。没有数字字符时返回空列表。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。"
+   }
+  }
+ ]
+}

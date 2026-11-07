@@ -1,0 +1,36 @@
+{
+ "answer": "def flatten(nested):\n    \"\"\"递归展开只含列表的嵌套结构，返回元素列表。返回顺序与输入顺序一致。空列表返回空列表。函数不得修改 nested。\"\"\"\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result",
+ "ttft_s": 11.341,
+ "wall_s": 48.602,
+ "finish_reason": "stop",
+ "answer_sha256": "29c2b5106458a933d0b6d82b555e7fd8a191d4df7a0b25bf5c501efc6b3d5807",
+ "usage": {
+  "completion_tokens": 83,
+  "prompt_tokens": 102,
+  "total_tokens": 185,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 102,
+  "prompt_ms": 11186.183,
+  "prompt_per_token_ms": 109.66846078431374,
+  "prompt_per_second": 9.118391858956713,
+  "predicted_n": 83,
+  "predicted_ms": 37259.259,
+  "predicted_per_token_ms": 448.906734939759,
+  "predicted_per_second": 2.2276342103314506
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

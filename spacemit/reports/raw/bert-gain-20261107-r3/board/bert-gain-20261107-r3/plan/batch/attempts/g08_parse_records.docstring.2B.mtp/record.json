@@ -1,0 +1,32 @@
+{
+ "case_id": "g08_parse_records.docstring",
+ "pair_id": "g08_parse_records.docstring.2B",
+ "group": "g08_parse_records",
+ "split": "train",
+ "variant": "docstring",
+ "model": "2B",
+ "arm": "mtp",
+ "text": "有一个小工具需要补全实现。parse_records(lines) 解析形如 `键=值` 的字符串列表，返回二元组的列表，顺序与输入一致。空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。值保留等号后的全部内容。函数不得修改 lines。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef parse_records(lines):\n    \"\"\"\n    解析形如 '键=值' 的字符串列表，返回二元组的列表，顺序与输入一致。\n    空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。\n    值保留等号后的全部内容。\n    \"\"\"\n    result = []\n    for line in lines:\n        if line.strip() == \"\":\n            continue\n        if \"=\" not in line:\n            raise ValueError(\"没有等号的行\")\n        key, value = line.split(\"=\", 1)\n        if not key:\n            raise ValueError(\"键为空的行\")\n        result.append((key, value))\n    return result\n```",
+ "answer_sha256": "5c39c1c13ed6795ad266583046c0aa0c0c31a5f56940e4bf4c6695140184f3d5",
+ "prompt_tokens": 125,
+ "completion_tokens": 159,
+ "wall_s": 45.084,
+ "ttft_s": 5.681,
+ "prompt_ms": 5511.747,
+ "predicted_ms": 39400.774,
+ "draft_n": 156,
+ "draft_n_accepted": 107,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 7,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 8.318
+}

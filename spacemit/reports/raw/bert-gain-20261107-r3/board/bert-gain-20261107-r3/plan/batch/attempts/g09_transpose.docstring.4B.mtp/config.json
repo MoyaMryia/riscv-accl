@@ -1,0 +1,130 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g09_transpose.docstring.4B.mtp",
+ "row": {
+  "id": "g09_transpose.docstring.4B.mtp",
+  "pair_id": "g09_transpose.docstring.4B",
+  "case_id": "g09_transpose.docstring",
+  "group": "g09_transpose",
+  "split": "dev",
+  "variant": "docstring",
+  "model": "4B",
+  "arm": "mtp",
+  "text": "有一个小工具需要补全实现。transpose(matrix) 返回矩阵的转置，行与列互换。空矩阵返回空列表。各行的长度必须相同，否则抛出 ValueError。函数不得修改 matrix。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+  "functions": [
+   "transpose"
+  ],
+  "tests": [
+   {
+    "call": [
+     "transpose",
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      4
+     ]
+    ]
+   },
+   {
+    "call": [
+     "transpose",
+     []
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "transpose",
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   },
+   {
+    "call": [
+     "transpose",
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   {
+    "raises": [
+     "transpose",
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

@@ -1,0 +1,36 @@
+{
+ "answer": "def parse_records(lines):\n    \"\"\"解析形如 键=值 的字符串列表，返回二元组的列表，顺序与输入一致。空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。值保留等号后的全部内容。函数不得修改 lines。\"\"\"\n    result = []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        if '=' not in line:\n            raise ValueError(f\"Line '{line}' does not contain '='\")\n        key, value = line.split('=', 1)\n        if not key:\n            raise ValueError(f\"Line '{line}' has an empty key\")\n        result.append((key, value))\n    return result",
+ "ttft_s": 14.042,
+ "wall_s": 86.873,
+ "finish_reason": "stop",
+ "answer_sha256": "12e0c21d318787d7615fe975d4205fad525a98dad31d13be45e8d1750314d6b7",
+ "usage": {
+  "completion_tokens": 161,
+  "prompt_tokens": 125,
+  "total_tokens": 286,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 125,
+  "prompt_ms": 13879.673,
+  "prompt_per_token_ms": 111.037384,
+  "prompt_per_second": 9.005975861246876,
+  "predicted_n": 161,
+  "predicted_ms": 72829.146,
+  "predicted_per_token_ms": 452.3549440993788,
+  "predicted_per_second": 2.2106534106551243
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g13_rotate_left.code_mixed.4B.mtp",
+ "row": {
+  "id": "g13_rotate_left.code_mixed.4B.mtp",
+  "pair_id": "g13_rotate_left.code_mixed.4B",
+  "case_id": "g13_rotate_left.code_mixed",
+  "group": "g13_rotate_left",
+  "split": "test",
+  "variant": "code_mixed",
+  "model": "4B",
+  "arm": "mtp",
+  "text": "Task: implement this pure function.\n```python\ndef rotate_left(values, shift):\n    ...\n```\nrotate_left(values, shift) 把列表向左循环移动 shift 个位置，返回新列表。shift 是整数。负的 shift 表示向右移动。空列表返回空列表。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+  "functions": [
+   "rotate_left"
+  ],
+  "tests": [
+   {
+    "call": [
+     "rotate_left",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     1
+    ],
+    "expect": [
+     2,
+     3,
+     4,
+     1
+    ]
+   },
+   {
+    "call": [
+     "rotate_left",
+     [],
+     5
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "rotate_left",
+     [
+      1,
+      2,
+      3
+     ],
+     -1
+    ],
+    "expect": [
+     3,
+     1,
+     2
+    ]
+   },
+   {
+    "call": [
+     "rotate_left",
+     [
+      1,
+      2
+     ],
+     4
+    ],
+    "expect": [
+     1,
+     2
+    ]
+   },
+   {
+    "call": [
+     "rotate_left",
+     [
+      1,
+      2,
+      3
+     ],
+     0
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

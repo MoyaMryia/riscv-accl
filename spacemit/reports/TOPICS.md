@@ -52,7 +52,8 @@
 
 | 报告 | 主题 |
 | --- | --- |
-| [2026-11-07-bert-gain-preflight.md](2026-11-07-bert-gain-preflight.md) | BERT 收益头：原生编码 48 次通过，冒烟四次功能失败，正式采集启动 |
+| [2026-11-07-bert-gain-results.md](2026-11-07-bert-gain-results.md) | BERT 收益头：192 次完成，候选拒绝采用，测试回放节省 0.287% |
+| [2026-11-07-bert-gain-preflight.md](2026-11-07-bert-gain-preflight.md) | BERT 收益头：原生编码 48 次通过，冒烟四次功能失败 |
 | [2026-10-18-2b-bert-classifier.md](2026-10-18-2b-bert-classifier.md) | 2B 小型 BERT 意图分类器 |
 | [2026-10-18-2b-decoder-router.md](2026-10-18-2b-decoder-router.md) | 两路与三路解码路由原型 |
 | [2026-10-18-2b-bert-router-results.md](2026-10-18-2b-bert-router-results.md) | BERT 两路路由回归 |

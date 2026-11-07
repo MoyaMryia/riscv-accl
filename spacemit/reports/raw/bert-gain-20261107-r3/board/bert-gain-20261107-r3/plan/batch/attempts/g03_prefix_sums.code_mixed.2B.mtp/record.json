@@ -1,0 +1,32 @@
+{
+ "case_id": "g03_prefix_sums.code_mixed",
+ "pair_id": "g03_prefix_sums.code_mixed.2B",
+ "group": "g03_prefix_sums",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "2B",
+ "arm": "mtp",
+ "text": "Task: implement this pure function.\n```python\ndef prefix_sums(values):\n    ...\n```\nprefix_sums(values) 返回前缀和列表。第 i 项等于 values 前 i+1 项之和。空列表返回空列表。只处理整数。函数不得修改 values。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef prefix_sums(values):\n    if not values:\n        return []\n    result = []\n    current_sum = 0\n    for value in values:\n        current_sum += value\n        result.append(current_sum)\n    return result\n```",
+ "answer_sha256": "1c7bfbbb23cffef0f73b9e6dc019bfab3f1955511a80cedaefb3220820d06927",
+ "prompt_tokens": 110,
+ "completion_tokens": 58,
+ "wall_s": 14.906,
+ "ttft_s": 5.022,
+ "prompt_ms": 4851.421,
+ "predicted_ms": 9880.995,
+ "draft_n": 48,
+ "draft_n_accepted": 42,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 5,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 8.316
+}

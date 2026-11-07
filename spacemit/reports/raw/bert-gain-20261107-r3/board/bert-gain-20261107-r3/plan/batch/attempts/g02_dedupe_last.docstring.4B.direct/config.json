@@ -1,0 +1,104 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/plan/batch/attempts/g02_dedupe_last.docstring.4B.direct",
+ "row": {
+  "id": "g02_dedupe_last.docstring.4B.direct",
+  "pair_id": "g02_dedupe_last.docstring.4B",
+  "case_id": "g02_dedupe_last.docstring",
+  "group": "g02_dedupe_last",
+  "split": "train",
+  "variant": "docstring",
+  "model": "4B",
+  "arm": "direct",
+  "text": "有一个小工具需要补全实现。dedupe_last(items) 删除重复元素，只保留每个值最后一次出现。结果的顺序是各值最后一次出现的顺序。空列表返回空列表。元素是整数或字符串。函数不得修改 items。 为每个函数写一行 docstring，再写实现。只输出 Python 源码，不要输出说明文字。",
+  "functions": [
+   "dedupe_last"
+  ],
+  "tests": [
+   {
+    "call": [
+     "dedupe_last",
+     [
+      3,
+      1,
+      3,
+      2,
+      1
+     ]
+    ],
+    "expect": [
+     3,
+     2,
+     1
+    ]
+   },
+   {
+    "call": [
+     "dedupe_last",
+     []
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "dedupe_last",
+     [
+      5
+     ]
+    ],
+    "expect": [
+     5
+    ]
+   },
+   {
+    "call": [
+     "dedupe_last",
+     [
+      "a",
+      "b",
+      "a"
+     ]
+    ],
+    "expect": [
+     "b",
+     "a"
+    ]
+   },
+   {
+    "call": [
+     "dedupe_last",
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    "expect": [
+     1
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r3/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

@@ -1,0 +1,32 @@
+{
+ "case_id": "g07_count_letter.code_mixed",
+ "pair_id": "g07_count_letter.code_mixed.2B",
+ "group": "g07_count_letter",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "2B",
+ "arm": "mtp",
+ "text": "Task: implement this pure function.\n```python\ndef count_letter(text, letter):\n    ...\n```\ncount_letter(text, letter) 统计 letter 在 text 中出现的次数。比较区分大小写。letter 必须是长度为 1 的字符串，否则抛出 ValueError。空 text 返回 0。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "```python\ndef count_letter(text, letter):\n    if not isinstance(letter, str) or len(letter) != 1:\n        raise ValueError(\"letter 必须是长度为 1 的字符串\")\n    if not text:\n        return 0\n    return text.count(letter)\n```",
+ "answer_sha256": "9fb25a78dac54e1511333779b6bf7953d20071002aeaaf807ef9f8bda9996888",
+ "prompt_tokens": 112,
+ "completion_tokens": 63,
+ "wall_s": 18.034,
+ "ttft_s": 5.159,
+ "prompt_ms": 4996.26,
+ "predicted_ms": 12872.893,
+ "draft_n": 54,
+ "draft_n_accepted": 45,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 6,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 8.27
+}

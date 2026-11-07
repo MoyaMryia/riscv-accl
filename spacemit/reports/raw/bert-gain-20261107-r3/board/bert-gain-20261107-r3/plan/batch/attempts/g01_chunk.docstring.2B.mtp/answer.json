@@ -1,0 +1,38 @@
+{
+ "answer": "```python\ndef chunk(items, size):\n    \"\"\"\n    按顺序把列表 items 切成连续的子列表。每个子列表最多有 size 个元素，最后一段可以更短。\n    size 必须是正整数，否则抛出 ValueError。空列表返回空列表。函数不得修改 items。\n    \"\"\"\n    if not items:\n        return []\n    if size <= 0:\n        raise ValueError(\"size 必须是正整数\")\n    result = []\n    for i in range(0, len(items), size):\n        result.append(items[i:i + size])\n    return result\n```",
+ "ttft_s": 5.427,
+ "wall_s": 37.605,
+ "finish_reason": "stop",
+ "answer_sha256": "f6ab2e89cf622a217faa3a69421800567861d80eeb5e12e8ea001094f8f70642",
+ "usage": {
+  "completion_tokens": 132,
+  "prompt_tokens": 119,
+  "total_tokens": 251,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 119,
+  "prompt_ms": 5263.934,
+  "prompt_per_token_ms": 44.23473949579832,
+  "prompt_per_second": 22.60666642096956,
+  "predicted_n": 132,
+  "predicted_ms": 32174.498,
+  "predicted_per_token_ms": 243.74619696969697,
+  "predicted_per_second": 4.102628112488344,
+  "draft_n": 126,
+  "draft_n_accepted": 89
+ },
+ "server_slot": 0,
+ "reasoning_text": "",
+ "http_headers": {
+  "transfer-encoding": "chunked",
+  "access-control-allow-origin": "",
+  "x-accel-buffering": "no",
+  "server": "llama.cpp",
+  "connection": "close",
+  "content-type": "text/event-stream"
+ }
+}

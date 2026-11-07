@@ -1,0 +1,32 @@
+{
+ "case_id": "g10_join_paths.zh_plain",
+ "pair_id": "g10_join_paths.zh_plain.4B",
+ "group": "g10_join_paths",
+ "split": "dev",
+ "variant": "zh_plain",
+ "model": "4B",
+ "arm": "direct",
+ "text": "实现 Python 纯函数 join_paths。join_paths(parts) 把字符串列表拼成路径。空字符串和 `.` 片段丢弃。剩余片段用单个斜杠连接。结果去掉首尾斜杠。`..` 片段原样保留。空输入返回空字符串。函数不得修改 parts。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+ "complete": true,
+ "answer": "def join_paths(parts):\n    if not parts:\n        return \"\"\n    result = []\n    for part in parts:\n        if part == \"\" or part == \".\":\n            continue\n        elif part == \"..\":\n            result.append(part)\n        else:\n            result.append(part)\n    return \"\".join(result)",
+ "answer_sha256": "2edffc48cad05eca623b0679a729673f728493e8a9430ba81509afec48fad2df",
+ "prompt_tokens": 117,
+ "completion_tokens": 72,
+ "wall_s": 45.395,
+ "ttft_s": 13.179,
+ "prompt_ms": 13022.186,
+ "predicted_ms": 32214.886,
+ "draft_n": 0,
+ "draft_n_accepted": 0,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 0,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "passed": false,
+  "reason": "AssertionError: 第 1 项输出不同"
+ },
+ "startup_s": 15.885
+}

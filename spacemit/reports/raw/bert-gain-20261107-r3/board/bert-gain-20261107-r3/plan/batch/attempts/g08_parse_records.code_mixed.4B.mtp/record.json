@@ -1,0 +1,32 @@
+{
+ "case_id": "g08_parse_records.code_mixed",
+ "pair_id": "g08_parse_records.code_mixed.4B",
+ "group": "g08_parse_records",
+ "split": "train",
+ "variant": "code_mixed",
+ "model": "4B",
+ "arm": "mtp",
+ "text": "Task: implement this pure function.\n```python\ndef parse_records(lines):\n    ...\n```\nparse_records(lines) 解析形如 `键=值` 的字符串列表，返回二元组的列表，顺序与输入一致。空行跳过。没有等号的行抛出 ValueError。键为空的行也抛出 ValueError。值保留等号后的全部内容。函数不得修改 lines。 Return only Python source. 不要输出说明文字。",
+ "complete": true,
+ "answer": "def parse_records(lines):\n    result = []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        if '=' not in line:\n            raise ValueError(f\"Line '{line}' does not contain '='\")\n        key, value = line.split('=', 1)\n        if not key:\n            raise ValueError(f\"Line '{line}' has an empty key\")\n        result.append((key, value))\n    return result",
+ "answer_sha256": "5d2c2db83a7a2892c92c2277d2fec5bd9594a6d621dcbe0d392f52b87566f7e2",
+ "prompt_tokens": 126,
+ "completion_tokens": 104,
+ "wall_s": 52.485,
+ "ttft_s": 14.365,
+ "prompt_ms": 14208.714,
+ "predicted_ms": 38118.537,
+ "draft_n": 84,
+ "draft_n_accepted": 76,
+ "finish_reason": "stop",
+ "stop_reason": "stop",
+ "quality": {
+  "checks": 7,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true,
+  "reason": "functional"
+ },
+ "startup_s": 15.899
+}
