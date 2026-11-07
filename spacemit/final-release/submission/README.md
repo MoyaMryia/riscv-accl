@@ -15,16 +15,15 @@
 
 ## 核对文件
 
-在成果包根目录执行完整文件检查。
+解压上传包后，在对应槽位目录执行文件身份检查。
 
 ```sh
 sha256sum -c SHA256SUMS
-python3 evidence/verification-tools/verify-submission.py \
-  --root . --output /tmp/k1-submission-new-verification.json
+find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 ```
 
-输出文件必须不存在。
-独立检查同时核对原生产源码、干净转换源码、模型身份和补测记录。
+每个压缩包提供独立的文件清单与符号链接记录。
+三个槽位分别保存代码、技术文档和证据，每个槽位都包含所引用的文档上下文。
 
 ## 内容
 
@@ -71,6 +70,9 @@ bash deploy.sh /absolute/path/to/model.gguf
 - 官方检查点加工：两个检查点完成转换、量化和打包（[报告](../../reports/2026-10-21-official-conversion.md)）。
 - 固定多轮 v2：48 轮请求全部完成；独立复核 2B 15/24、4B 19/24 正确（[报告](../../reports/2026-10-21-fixed-multi-turn-v2-results.md)）。
 - 自然长上下文：短、16k、32k 档位共 12 次回答全部正确（[报告](../../reports/2026-10-22-long-context-natural-results.md)）。
+- 重复稳定性：10 次补充请求通过（[报告](../../reports/2026-11-06-repeat-stability-results.md)）。
+- 长状态：两个模型完成召回与分块续写测量，正负结果分别记录（[报告](../../reports/2026-11-06-long-state-results.md)）。
+- 逐项路径贡献：同一 r3 二进制完成 10 个臂的测量（[报告](../../reports/2026-11-07-ablation-results.md)）。
 
 ## 适用范围
 
@@ -81,5 +83,4 @@ bash deploy.sh /absolute/path/to/model.gguf
 16k／32k 补测只扩大上下文容量，普通默认容量仍为 12288。
 配置与样本数见综合报告的“适用范围”。
 
-- 待验证：长状态正确性。阻塞：r3 上没有长状态检查。解除条件：在 r3 上执行长状态检查。
 - 待验证：真实 TCM 块读写与推理收益。阻塞：`/dev/tcm` 只允许 root 访问。解除条件：取得合法设备访问权限后执行块读写检查和配对推理测量。

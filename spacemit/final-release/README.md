@@ -10,7 +10,7 @@
 补测收据、两模型新入口检查和报告均随包保存。
 最终归档与解压核验身份见本目录的 `committee-receipt.json`。
 2026-10-22 同步后的成果包归档身份见[package-receipt.json](package-receipt.json)。
-该归档已按[归档清理记录](../../lab/README.md)删除；当前上传包身份见 `lab/portal-upload-20261106-r4/SHA256SUMS`。
+该归档已按[归档清理记录](../../lab/README.md)删除；当前上传包身份见 `lab/portal-upload-20261107-r7/SHA256SUMS`。
 本目录原有 r3 元数据与原归档身份仍保留。
 
 已验证版本为 `k1-final-20261013-r3`。
@@ -22,7 +22,7 @@ C2-r2 与 MTP 草稿解码关闭。
 完整交付归档位于本机 `lab/final-default-20261013/release/k1-final-20261013-r3.tar.gz`。
 文件身份与核验结果见本目录的 `archive-receipt.json`。
 归档不随 Git 分发，也不包含模型权重或厂商运行库。
-依赖身份和独立获取限制见 [DEPENDENCIES.md](DEPENDENCIES.md)。
+依赖身份与公开获取地址见 [DEPENDENCIES.md](DEPENDENCIES.md)。
 模型身份见 [manifest.json](manifest.json)。
 选择记录见 [default-policy.json](default-policy.json)。
 实测结果和样本限制见[最终对照报告](../reports/2026-10-14-final-default-comparison.md)。
@@ -36,6 +36,9 @@ C2-r2 与 MTP 草稿解码关闭。
 | 官方全链加工 | 已验证：两个检查点完成转换、量化和打包，收据见[加工报告](../reports/2026-10-21-official-conversion.md)。 |
 | 固定多轮质量 | 已验证：原 r3 与历史模型完成 [v2 全部 48 轮测量与人工复核](../reports/2026-10-21-fixed-multi-turn-v2-results.md)；[原验收失败](../reports/2026-10-21-fixed-multi-turn-results.md)分别保留。 |
 | 长上下文自然回答 | 已验证：原 r3 与历史模型完成两个任务的短、16k、32k 档位检查，见[自然回答与内存结果](../reports/2026-10-22-long-context-natural-results.md)。 |
+| 重复稳定性 | 已验证：10 次补充请求通过，见[稳定性报告](../reports/2026-11-06-repeat-stability-results.md)。 |
+| 长状态 | 已完成召回与分块续写测量，正负结果见[长状态报告](../reports/2026-11-06-long-state-results.md)。 |
+| 逐项路径贡献 | 已完成同一 r3 二进制的 10 臂测量，见[贡献报告](../reports/2026-11-07-ablation-results.md)。 |
 | 部分请求 MTP | 文档字符串收益规则与 BERT 类别代理分别记录，见[版本澄清](../reports/2026-10-21-routing-version-clarification.md)。 |
 
 上述记录作为独立补充材料提供。

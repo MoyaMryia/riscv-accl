@@ -40,7 +40,7 @@ stage_code() {
     local dir=$1
     mkdir -p "$dir"
     cp -a "$package"/runtime "$package"/converter-source "$package"/model-materials \
-        "$package"/tools "$package"/deploy.sh "$package"/deploy.py \
+        "$package"/tools "$package"/deploy.sh "$package"/deploy.py "$package"/rss-watch.py \
         "$package"/README.md "$package"/SUBMISSION-CHECKLIST.md "$dir"/
 }
 
@@ -84,12 +84,12 @@ seal() {
     comm -23 "$output/packed-files.txt" "$output/package-files.txt" > "$output/uncovered.txt"
     uncovered=$(wc -l < "$output/uncovered.txt")
     rm -f "$output/packed-files.txt" "$output/package-files.txt" "$output/uncovered.txt"
-    # -X 去掉额外属性，-y 保存符号链接，-D 不写目录项，条目顺序固定。
+    # -X 去掉额外属性，-y 保存符号链接。目录项保留，条目顺序固定。
     (
         cd "$dir"
-        find . -mindepth 1 \( -type f -o -type l \) -printf "$name/%P\n" | sort
+        find . -mindepth 1 -printf "$name/%P\n" | sort
     ) > "$output/entries.txt"
-    (cd "$staging" && zip -X -y -D -q "$output/$name.zip" -@ < "$output/entries.txt")
+    (cd "$staging" && zip -X -y -q "$output/$name.zip" -@ < "$output/entries.txt")
     rm -f "$output/entries.txt"
     bytes=$(stat -c %s "$output/$name.zip")
     printf '%-24s %12s 字节  上限 %s 字节  %6s 个文件  清单外 %s\n' \
@@ -98,11 +98,17 @@ seal() {
         echo "压缩包超过上限：$name.zip 为 $bytes 字节。" >&2
         exit 1
     fi
+    python3 "$(dirname "$script")/portal_context.py" --archive "$output/$name.zip"
 }
 
 stage_code "$staging/code-and-scripts"
 stage_docs "$staging/technical-docs"
 stage_evidence "$staging/evidence"
+# 各槽位保留文档上下文，并在实际暂存目录检查所有可达引用。
+for component in code-and-scripts technical-docs evidence; do
+    python3 "$(dirname "$script")/portal_context.py" \
+        --package "$package" --destination "$staging/$component"
+done
 seal code-and-scripts "$staging/code-and-scripts"
 seal technical-docs "$staging/technical-docs"
 seal evidence "$staging/evidence"

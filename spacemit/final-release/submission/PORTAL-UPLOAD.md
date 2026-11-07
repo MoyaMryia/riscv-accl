@@ -3,7 +3,7 @@
 本页把赛题提交页的五个字段对应到本仓库的实际文件。
 其中四个字段是上传槽位，`pack-portal.sh` 生成前三个槽位的压缩包。
 赛题：RISC-V 高水平应用方向 > 基于 K1 AI CPU 的 Qwen3.5 本地部署与性能优化。
-核对日期：2026-11-06，Asia/Singapore。
+核对日期：2026-11-07，Asia/Singapore。
 
 ## 提交页字段
 
@@ -20,35 +20,41 @@
 
 ## 上传槽位与本地材料
 
-大小与文件数为 2026-11-06 的一次实测结果。
-同一输入重复运行生成相同字节。
+大小与校验文件数为 2026-11-07 的一次实测结果。
+生成过程固定条目顺序与时间戳。
 
-| 槽位 | 压缩包 | 内容 | 大小 | 文件数 |
+| 槽位 | 压缩包 | 内容 | 大小 | 校验文件数 |
 | --- | --- | --- | ---: | ---: |
-| 相关证明材料 | `code-and-scripts.zip` | `runtime/`、`converter-source/`、`model-materials/`、`tools/`、部署入口与包内说明 | 84,881,796 字节 | 6603 |
-| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` | 579,793 字节 | 27 |
-| 其他材料附件 | `evidence.zip` | `manifest.json`、`evidence/` 中的核验收据与补充归档 | 3,083,368 字节 | 261 |
+| 相关证明材料 | `code-and-scripts.zip` | 运行代码、转换工具、部署入口与文档上下文 | 219,050,752 字节 | 35255 |
+| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` 与文档上下文 | 133,902,253 字节 | 28658 |
+| 其他材料附件 | `evidence.zip` | 清单、核验收据、补充归档与文档上下文 | 136,608,766 字节 | 28918 |
 | 项目演示视频 | 待录制 | 无 | 无 | 无 |
 
 三个压缩包都在上限以内。
+校验文件数为每个包根目录中 `SHA256SUMS` 的行数。
+符号链接单独记录在 `SYMLINKS` 中。
 每个压缩包内含 `SHA256SUMS` 与 `SYMLINKS`。
 输出目录中的同名文件 `SHA256SUMS` 记录三个压缩包的身份。
 
-包内 `project/` 保存仓库副本与本机 `lab/` 产物，共 2,741,373,871 字节，不进入上传包。
+本机完整成果包的 `project/` 目录共 3,609,796,252 字节。
+每个上传包附带文档、报告与 `project/` 上下文。
+历史 `k1-unified-20261013-rc1.tar.gz` 共 2,680,764,089 字节，上传包用其既有散列收据代替归档链接。
 `evidence/k1-final-20261013-r3.tar.gz` 是原归档的副本，共 1,503,683,264 字节，不进入上传包。
 原归档的 SHA-256 为 `d2adc88afcb3996047b6e925d40b0bcc0054a449f9616238f698eee1c092855a`，记录在 `evidence/original-r3-archive-receipt.json` 中。
 `runtime/` 已包含同一生产构建的可执行文件与源码。
 
-`evidence.zip` 有 3 个文件不在包级清单中：`evidence/report-refresh-receipt.json`、`evidence/tcm/SHA256SUMS`、`evidence/ultralong/SHA256SUMS`。
-包级清单生成器按设计跳过这两个文件名，以免出现自引用。
-脚本把这类文件数单独打印。
+`evidence/report-refresh-receipt.json` 记录本次全包清单的生成结果。
+包外的完整成果包清单跳过该文件和自身的 `SHA256SUMS`，避免自引用。
+历史目录中的同名收据仍进入包外清单。
+每个压缩包内部的 `SHA256SUMS` 独立记录实际上传文件，包含刷新收据。
+脚本单独打印清单外文件数。
 
 ## 六项交付内容对照
 
 | 提交页要求 | 包内路径 | 所在压缩包 |
 | --- | --- | --- |
 | 可运行代码 | `runtime/source/`、`runtime/build/`、`runtime/package/` | `code-and-scripts` |
-| 一键部署脚本 | `deploy.sh`、`deploy.py`、`docs/DEPLOYMENT.md` | `code-and-scripts` 与 `technical-docs` |
+| 一键部署脚本 | `deploy.sh`、`deploy.py`、`rss-watch.py`、`docs/DEPLOYMENT.md` | `code-and-scripts` 与 `technical-docs` |
 | 转换与量化脚本 | `model-materials/tools/`、`converter-source/` | `code-and-scripts` |
 | 转换与部署说明 | `docs/MODEL-CONVERSION.md`、`docs/DEPLOYMENT.md` | `technical-docs` |
 | baseline 与优化版测试报告 | `reports/SUBMISSION-ZH.pdf`、`reports/SUBMISSION-REPORT.pdf` | `technical-docs` |
@@ -63,7 +69,7 @@
 
 ```sh
 cd ~/Projects/riscv-accl
-bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261031
+bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261107-r7
 ```
 
 脚本拒绝已存在的输出目录，并保留该目录原内容。
@@ -73,12 +79,12 @@ bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261031
 
 检查记录：2026-10-31 用 400,000 字节的临时上限触发上限分支，退出码为 1。
 同日改动一个槽位文件触发内容核对，退出码为 1。
-2026-11-06 重新生成三个压缩包，`sha256sum -c` 三项全部通过。最终目录为 `lab/portal-upload-20261107-r1`。
+2026-11-07 重新生成三个压缩包，`sha256sum -c` 三项全部通过。最终目录为 `lab/portal-upload-20261107-r7`。
 
 核对压缩包身份。
 
 ```sh
-cd lab/portal-upload-20261031
+cd lab/portal-upload-20261107-r7
 sha256sum -c SHA256SUMS
 ```
 
@@ -93,10 +99,8 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 
 ## 项目名称
 
-建议填写 `K1 Qwen3.5 本地部署优化`。
-该名称含 6 个汉字、9 个字母与数字字符，非空白字符共 15 个。
-含两个空格共 17 个字符。
-字段要求 2～15 汉字，名称中的汉字数为 6。
+建议填写 `端侧大模型部署优化`。
+该名称含 9 个汉字，符合 2～15 汉字的字段要求。
 
 ## 演示视频
 
@@ -104,7 +108,7 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 `final-release/` 与 `spacemit/reports/` 中没有录像文件。
 录制按下列顺序进行。
 
-上传包目录为 `lab/portal-upload-20261107-r1`。
+上传包目录为 `lab/portal-upload-20261107-r7`。
 任务：按下列顺序录制演示视频。
 
 1. 执行 `bash deploy.sh /absolute/path/to/model.gguf` 启动服务。
@@ -119,6 +123,9 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 
 ## 适用范围
 
-大小与文件数来自 2026-10-31 本机 `final-release/` 目录的一次打包。
+配置：2026-11-07 本机成果包，三个上传压缩包各生成一次。
 提交页写 500 M；脚本按 500 MB 判定，该值小于 500 MiB。数值见脚本的 `max_bytes`。
 模型权重与厂商运行库的提供方式见[依赖说明](DEPENDENCIES.md)。
+链接检查从入口页、`docs/`、`reports/` 与模型加工说明开始。
+检查沿本地 Markdown 链接遍历，目录检查覆盖被引用的目录。
+原始记录与第三方源码保持原文。
