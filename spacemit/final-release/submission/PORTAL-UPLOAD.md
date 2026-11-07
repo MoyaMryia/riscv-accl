@@ -25,9 +25,9 @@
 
 | 槽位 | 压缩包 | 内容 | 大小 | 校验文件数 |
 | --- | --- | --- | ---: | ---: |
-| 相关证明材料 | `code-and-scripts.zip` | 运行代码、转换工具、部署入口与文档上下文 | 219,050,752 字节 | 35255 |
-| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` 与文档上下文 | 133,902,253 字节 | 28658 |
-| 其他材料附件 | `evidence.zip` | 清单、核验收据、补充归档与文档上下文 | 136,608,766 字节 | 28918 |
+| 相关证明材料 | `code-and-scripts.zip` | 运行代码、转换工具、部署入口与文档上下文 | 224,479,560 字节 | 39374 |
+| 技术文档 | `technical-docs.zip` | `docs/`、`reports/`、`Requirements.md` 与文档上下文 | 139,313,036 字节 | 32777 |
+| 其他材料附件 | `evidence.zip` | 清单、核验收据、补充归档与文档上下文 | 141,966,884 字节 | 33038 |
 | 项目演示视频 | 待录制 | 无 | 无 | 无 |
 
 三个压缩包都在上限以内。
@@ -36,7 +36,7 @@
 每个压缩包内含 `SHA256SUMS` 与 `SYMLINKS`。
 输出目录中的同名文件 `SHA256SUMS` 记录三个压缩包的身份。
 
-本机完整成果包的 `project/` 目录共 3,609,796,252 字节。
+r7 组装时，本机完整成果包的 `project/` 目录共 3,609,796,252 字节。
 每个上传包附带文档、报告与 `project/` 上下文。
 历史 `k1-unified-20261013-rc1.tar.gz` 共 2,680,764,089 字节，上传包用其既有散列收据代替归档链接。
 `evidence/k1-final-20261013-r3.tar.gz` 是原归档的副本，共 1,503,683,264 字节，不进入上传包。
@@ -47,6 +47,9 @@
 包外的完整成果包清单跳过该文件和自身的 `SHA256SUMS`，避免自引用。
 历史目录中的同名收据仍进入包外清单。
 每个压缩包内部的 `SHA256SUMS` 独立记录实际上传文件，包含刷新收据。
+`evidence/report-receipt.json` 记录实际包内 `reports/` 的 21 个文件身份，PDF 为英文 11 页、中文 9 页。
+旧组装收据保留在 `evidence/stage-20261016-report-receipt.json`。
+本次从三个实际 ZIP 中分别核对这 21 个文件与 PDF 页数。
 脚本单独打印清单外文件数。
 
 ## 六项交付内容对照
@@ -69,7 +72,7 @@
 
 ```sh
 cd ~/Projects/riscv-accl
-bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261107-r7
+bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261107-r9
 ```
 
 脚本拒绝已存在的输出目录，并保留该目录原内容。
@@ -79,12 +82,12 @@ bash spacemit/final-release/pack-portal.sh lab/portal-upload-20261107-r7
 
 检查记录：2026-10-31 用 400,000 字节的临时上限触发上限分支，退出码为 1。
 同日改动一个槽位文件触发内容核对，退出码为 1。
-2026-11-07 重新生成三个压缩包，`sha256sum -c` 三项全部通过。最终目录为 `lab/portal-upload-20261107-r7`。
+2026-11-07 重新生成三个压缩包，`sha256sum -c` 三项全部通过。最终目录为 `lab/portal-upload-20261107-r9`。
 
 核对压缩包身份。
 
 ```sh
-cd lab/portal-upload-20261107-r7
+cd lab/portal-upload-20261107-r9
 sha256sum -c SHA256SUMS
 ```
 
@@ -104,11 +107,13 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 
 ## 演示视频
 
+视频由用户手动录制。
+材料准备过程不生成视频，不运行录像程序。
 任务：在 K1 上录制一次完整演示，并提交单文件压缩包。
 `final-release/` 与 `spacemit/reports/` 中没有录像文件。
 录制按下列顺序进行。
 
-上传包目录为 `lab/portal-upload-20261107-r7`。
+上传包目录为 `lab/portal-upload-20261107-r9`。
 任务：按下列顺序录制演示视频。
 
 1. 执行 `bash deploy.sh /absolute/path/to/model.gguf` 启动服务。

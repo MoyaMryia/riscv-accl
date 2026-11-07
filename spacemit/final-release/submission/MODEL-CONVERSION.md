@@ -4,7 +4,8 @@
 
 已实现：固定官方输入的核验、BF16 转换、Q4_0 量化和草稿头打包脚本。
 已验证：两个官方检查点完成全链转换、Q4_0 量化、打包与结构核验（2026-10-21 报告）。
-新产物的 K1 加载与回答未执行；板端状态见该报告适用范围。
+官方产物的加载与一次事实短回答见[2026-11-06 报告](../../reports/2026-11-06-official-load-results.md)。
+完整代码质量任务见[转换报告适用范围](../../reports/2026-10-21-official-conversion.md#适用范围)。
 现用实测 GGUF 来自历史第三方 GGUF 加工，不能标记为本次官方全链转换产物。
 原始来源说明和输入身份保存在 `model-materials/REPRODUCIBILITY.md` 与 `official-source-lock.json`。
 原始说明中的仓库链接保留其历史含义。
@@ -16,7 +17,8 @@
 | 4B | `Qwen/Qwen3.5-4B` | `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a` |
 
 根要求名称为 `Qwen3.5-2B-Instruct` 和 `Qwen3.5-4B-Instruct`。
-上述仓库的官方后训练属性已有元数据记录，验收名称对应说明仍有缺口。
+本材料把赛题的 `-Instruct` 名称对应到上述官方后训练仓库。
+官方后训练属性与仓库选择见[模型来源记录](https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/models/REPRODUCIBILITY.md#1-官方名称与要求名称)。
 不能以同名 `-Base` 仓库替代。
 官方权重共约 13.87 GB，不含中间产物。
 必须另为 BF16 GGUF、Q4_0 GGUF 和打包 GGUF 预留空间。
