@@ -14,7 +14,7 @@ import portal_context as context
 
 class ContextTests(unittest.TestCase):
     def fixture(self, root):
-        for name in context.CONTEXT_DIRS:
+        for name in context.CONTEXT_DIRS + ('reports',):
             (root / name).mkdir(parents=True, exist_ok=True)
         (root / 'README.md').write_text('[部署](docs/guide.md)\n')
         (root / 'SUBMISSION-CHECKLIST.md').write_text('已完成测量。\n')
@@ -62,7 +62,7 @@ class ContextTests(unittest.TestCase):
             stats = context.copy_context(source, target)
             self.assertTrue((target / context.HISTORICAL_REPORT).is_file())
             self.assertFalse((target / 'project/spacemit/reports/raw/big.log').exists())
-            self.assertEqual(stats['referenced_files'], 2)
+            self.assertEqual(stats['referenced_files'], 3)
 
     def test_small_linked_directory_is_copied_and_a_large_one_is_not(self):
         with tempfile.TemporaryDirectory() as directory:

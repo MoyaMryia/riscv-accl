@@ -1,0 +1,185 @@
+\input{preamble}
+
+\reporttitle{模型转换与部署说明}{官方权重加工、依赖准备与 K1 一键部署}{本说明面向复现人员，给出从官方检查点到板端服务的完整步骤。}
+
+\tableofcontents
+\clearpage
+
+\section{交付内容与固定版本}
+
+本交付使用生产版本 \code{k1-final-20261013-r3}，它来自 SpaceMiT \code{llama.cpp} 分支的固定提交 \hash{a990751d55a4c54acf2bb77d44282c2093652359}，项目补丁的 SHA-256 为 \hash{b03d193f618d8303ce563c4fcd4e03726a1f6f452dcc10ecedb1a7938550477b}。两个模型共用这一份二进制和同一组编译默认值，普通启动不接收线程数、批大小、候选掩码或优化开关。默认值为 4 线程、批大小与微批大小 32、上下文 12288、单槽、F16 键值缓存、宽 RVV、IME route 3、B1-r2、C1 和直接解码，候选掩码为 3。
+
+完整源码位于 \code{runtime/source/}，K1 可执行文件与项目动态库位于 \code{runtime/build/}，固定默认启动器、重建脚本和完整补丁位于 \code{runtime/package/}。\filepath{runtime/build/build-receipt.json} 记录编译器、构建选项、二进制与动态库的文件身份，部署入口按该收据核对实际文件，不依据版本号推断。官方模型转换工具的干净源码位于 \code{converter-source/}，官方输入元数据、转换脚本、量化脚本和打包脚本位于 \code{model-materials/}。
+
+\section{运行依赖}
+
+目标设备为 SpaceMiT K1，系统为 Linux RISC-V 64 位用户空间。运行需要 Python 3、Bash、tmux、flock 与系统 C／C++ 动态库，服务检查另需 \code{curl}；从源码重建还需要 CMake、Ninja 及支持厂商 IME 内建函数的 GCC 14。模型加工所需的 Python 依赖由 \filepath{converter-source/requirements/requirements-convert\_hf\_to\_gguf.txt} 固定。
+
+\begin{longtable}{@{}p{34mm}p{24mm}p{101mm}@{}}
+\toprule
+运行库 & 已测版本 & SHA-256 \\
+\midrule
+\endhead
+\filepath{libspert.so.0.6.2} & SPERT 0.6.2 & \hash{0db8febc30aa49d6915c174a8f65b076dbbc7f61a4a3a6e18319eb0aa289b7fe} \\
+\filepath{libspine\_tcm.so.3.0.1} & TCM 用户态库 3.0.1 & \hash{cafb7ae99e0490e3df2f5b29c44c41e87dc07413a85bf19e7f4e68c0e99c4e2b} \\
+\bottomrule
+\end{longtable}
+
+厂商编译器、SPERT 与 TCM 用户态库由使用方另行准备。部署入口和环境变量都可以指定它们的目录，默认目录列于下表；路径参数只定位依赖，不改变优化配置。
+
+\begin{longtable}{@{}p{28mm}p{120mm}@{}}
+\toprule
+设置 & 默认目录 \\
+\midrule
+\endhead
+\code{K1\_SPERT\_DIR} & \code{\$HOME/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2} \\
+\code{K1\_TCM\_DIR} & \code{\$HOME/Projects/llm-bench/.toolchain/spine-tcm} \\
+\code{K1\_CC} & \code{\$HOME/Projects/llm-bench/.toolchain/gcc14/usr/bin/gcc-14} \\
+\code{K1\_CXX} & \code{\$HOME/Projects/llm-bench/.toolchain/gcc14/usr/bin/g++-14} \\
+\bottomrule
+\end{longtable}
+
+两个运行库可以从厂商发布页取得，下表记录已测归档的身份。TCM 用户态库随 0.6.0 的发布包提供，SPERT 使用 0.6.2 的发布包，解包后得到的文件散列与上表一致。
+
+\begin{longtable}{@{}p{52mm}p{12mm}p{15mm}p{78mm}@{}}
+\toprule
+发布包 & 版本 & 字节 & 归档 SHA-256 \\
+\midrule
+\endhead
+\filepath{spine-runtime.riscv64.0.6.2.tar.gz} & 0.6.2 & 77,580 & \hash{fc062cc83a49c98011976fa9620739841c74a619379785172d0f8959df65be47} \\
+\filepath{spacemit-tcm\_3.0.1\_riscv64.deb} & 3.0.1 & 29,794 & \hash{9c6a9c0e0daf3aee501fd791cb3ce0e1f7c00a66a1f84b9843aeb9bfea97cfd2} \\
+\bottomrule
+\end{longtable}
+
+\begin{cmds}
+https://github.com/spacemit-com/spine-runtime/releases/download/0.6.2/spine-runtime.riscv64.0.6.2.tar.gz
+https://github.com/spacemit-com/spine-runtime/releases/download/0.6.0/spacemit-tcm_3.0.1_riscv64.deb
+\end{cmds}
+
+依赖核对脚本随证据包提供，路径为 \code{reports/raw/dependency-check-20261106-r1/}。在下载目录执行 \filepath{python3 verify-dependencies.py --check <下载目录>} 完成比对，再用 \code{--record runtime/build/build-receipt.json} 写入运行收据；两次运行都以同目录的 \code{expected.json} 为唯一定义。
+
+\section{实测模型}
+
+本次实测使用两个固定 GGUF 文件，权重与词嵌入都采用标准 \code{Q4\_0}，文件身份如下。
+
+\begin{longtable}{@{}p{72mm}p{86mm}@{}}
+\toprule
+模型文件 & SHA-256 \\
+\midrule
+\endhead
+\filepath{Qwen3.5-2B-MTP-Q4\_0-embQ4\_0-dv64k.gguf} & \hash{56f0ddd90dfa0e2456af6cb4718ece419678d21a75d65e27353319b5e431a2fa} \\
+\filepath{Qwen3.5-4B-MTP-Q4\_0-embQ4\_0-dv64k.gguf} & \hash{0adf6cce5df53921606033c39a13fae2054543b78af0e7ff98860e86f078ac0f} \\
+\bottomrule
+\end{longtable}
+
+模型权重由使用方另行取得，两个文件来自历史 Unsloth 发布的 GGUF 加工。文件名含 MTP 标识，交付默认关闭草稿解码，起点和优化版使用同一文件，因此性能对照不包含量化变化。部署启动器只接受清单中的这两个完整文件散列，其他 GGUF 会被拒绝。
+
+\section{官方检查点转换}
+
+官方后训练仓库与固定修订列于下表。赛题要求的名称为 \code{Qwen3.5-2B-Instruct} 与 \code{Qwen3.5-4B-Instruct}，本材料把它们对应到下列官方后训练仓库，不使用同名 \code{-Base} 仓库替代。
+
+\begin{longtable}{@{}p{14mm}p{52mm}p{92mm}@{}}
+\toprule
+规格 & 官方后训练仓库 & 固定修订 \\
+\midrule
+\endhead
+2B & \code{Qwen/Qwen3.5-2B} & \hash{15852e8c16360a2fea060d615a32b45270f8a8fc} \\
+4B & \code{Qwen/Qwen3.5-4B} & \hash{851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a} \\
+\bottomrule
+\end{longtable}
+
+两个仓库的权重合计约 13.87 GB。下载前必须为 BF16 GGUF、Q4\_0 GGUF 和打包 GGUF 预留额外空间，下面的命令在转换主机的 tmux 会话内执行。
+
+\begin{cmds}
+hf download Qwen/Qwen3.5-2B \
+  --revision 15852e8c16360a2fea060d615a32b45270f8a8fc \
+  --local-dir /absolute/path/to/official-2B
+hf download Qwen/Qwen3.5-4B \
+  --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a \
+  --local-dir /absolute/path/to/official-4B
+\end{cmds}
+
+\code{converter-source/} 是固定厂商提交的干净源码，脚本通过 \filepath{model-materials/metadata/converter-source-receipt.json} 核对该源码。转换使用独立的 Python 环境，并安装 \filepath{converter-source/requirements/requirements-convert\_hf\_to\_gguf.txt}。量化器 \code{llama-quantize} 必须在转换主机上从同一固定源码构建，随包的 K1 RISC-V 二进制不能在 x86 主机执行；量化器的构建参数、编译器、动态依赖与完整文件哈希都要记录。
+
+加工在成果包根目录执行，输出目录必须不存在。下列命令分别处理 2B 与 4B，参数依次为规格、官方输入目录、转换源码、量化器、元数据与输出目录。
+
+\begin{cmds}
+MODEL_PYTHON=/absolute/path/to/venv/bin/python \
+bash model-materials/tools/reproduce-official.sh \
+  2B /absolute/path/to/official-2B "$PWD/converter-source" \
+  /absolute/path/to/llama-quantize "$PWD/model-materials/metadata" \
+  /absolute/path/to/new-2B-output
+
+MODEL_PYTHON=/absolute/path/to/venv/bin/python \
+bash model-materials/tools/reproduce-official.sh \
+  4B /absolute/path/to/official-4B "$PWD/converter-source" \
+  /absolute/path/to/llama-quantize "$PWD/model-materials/metadata" \
+  /absolute/path/to/new-4B-output
+\end{cmds}
+
+脚本先核对官方文件、分片索引、模型配置、词元器与转换源码身份，再生成 \code{official-BF16.gguf}、\filepath{official-Q4\_0-embQ4\_0.gguf} 与 \filepath{official-Q4\_0-embQ4\_0-dv64k.gguf}。官方 BF16 路径只量化一次，不启用 \code{--allow-requantize}，词嵌入与输出权重都指定为 Q4\_0。转换保留官方 MTP 张量，随后追加 65536 行草稿头；官方默认转换已含 MTP，历史 4B 的 MTP 追加流程不再执行。脚本处理文本模型，不导出视觉投影器。
+
+验收分两步。第一步保存输入前后收据、源码前后收据、工具收据、环境清单、全部日志、输出收据与退出状态，成功阶段的标志为 \filepath{conversion-complete-validation-pending}。第二步检查张量、词元器、模板、数值、自然回答与 K1 匹配性能，新产物在这一步建立独立身份与验收记录。两个官方检查点已完成全链转换、量化、打包与结构核验，新产物与历史实测产物分别记录；官方产物在 K1 上完成加载与一次事实短回答，完整代码质量任务仍在证据包的转换报告中登记。
+
+\section{一键部署}
+
+部署前准备上一节的运行库与两个模型之一，在 K1 上解压成果包，然后在包根目录执行下列命令。
+
+\begin{cmds}
+bash deploy.sh /absolute/path/to/model.gguf
+\end{cmds}
+
+入口自动建立独立 tmux 会话与日志目录，默认日志目录为 \filepath{\$HOME/Projects/k1-final-release-runs/}，其中包含 \code{deployment.json}、\code{server.log}、\code{launch.json} 与会话退出后生成的 \code{exit-status}。入口拒绝覆盖已有日志目录或同名会话。依赖目录不同时使用下列命令，路径参数只定位依赖。
+
+\begin{cmds}
+bash deploy.sh /absolute/path/to/model.gguf \
+  --spert /absolute/path/to/spine-runtime.riscv64.0.6.2 \
+  --tcm /absolute/path/to/spine-tcm \
+  --session k1_committee_2b --port 8080
+\end{cmds}
+
+入口调用原 \code{runtime/package/start.py}，该启动器核对模型、二进制和运行库的 SHA-256，并清除继承的实验环境变量。模型加载结果写入 \code{server.log}，服务就绪以 \code{/health} 的返回为准。只读预览使用 \code{--describe}，它输出实际部署命令而不创建会话或启动模型。
+
+\section{共用锁与服务检查}
+
+板端部署与测试都在 tmux 中持有项目共用锁，一键入口自动满足这一条件。锁文件为 \filepath{\$HOME/Projects/riscv-accl-bench-2026-09-27/document-quality-suite.lock}，已有任务持锁时新会话等待锁释放；不要结束他人的进程，也不要在补测任务运行时重复启动本成果包。
+
+服务启动后先查看入口输出的会话与日志路径，确认 \code{server.log} 中没有身份或加载错误，再执行本地健康检查。
+
+\begin{cmds}
+curl --fail --silent --show-error http://127.0.0.1:8080/health
+tmux attach -t k1_committee_2b
+\end{cmds}
+
+健康检查返回后即可发送请求。结束测试时只关闭本次创建的会话与服务器，避免同时运行两个模型服务；服务器退出后持锁命令退出并释放锁。
+
+\section{从源码重建}
+
+重建需要收据记录的 GCC 14、CMake、Ninja、SPERT 与 TCM 用户态库，编译器必须支持厂商 IME 内建函数。在 tmux 内执行下列命令，新构建目录必须不存在。
+
+\begin{cmds}
+bash runtime/package/with-lock.sh \
+  bash runtime/package/build.sh runtime/source rebuilt
+\end{cmds}
+
+\code{runtime/package/build.sh} 保持原 r3 的源码检查、编译选项与四任务构建上限，新构建单独保存收据与结果。默认一键部署始终使用随包的原生产构建。
+
+\section{容量与内存}
+
+普通入口只使用编译默认上下文 12288。16k／32k 补测使用同一二进制，并显式把上下文设为 20480 或 36864；该补测只扩大容量，默认值仍为 12288。复现容量扩展必须使用证据包中冻结的控制器与协议。
+
+16 GB 板的实测峰值驻留内存如下，输入为实际处理词元数，数据来自 2026-10-16 的容量扩展批次。2026-10-22 自然长上下文批次的整批峰值为 6175.301 MiB，全部请求的最低可用内存为 11.1 GiB。
+
+\begin{longtable}{@{}lrrr@{}}
+\toprule
+模型 & 8192 输入 & 16384 输入 & 32768 输入 \\
+\midrule
+\endhead
+2B & 2471 MiB & 2569 MiB & 2767 MiB \\
+4B & 5342 MiB & 5601 MiB & 6118 MiB \\
+\bottomrule
+\end{longtable}
+
+启动前应保证可用内存高于对应峰值再加 2 GiB。启动会话同时运行 \code{rss-watch.py}，每 5 秒记录 \code{llama-server} 的驻留内存与系统可用内存，运行目录内生成 \code{rss.jsonl} 与 \code{rss-summary.json}；没有采样时汇总记录 \code{samples=0}。测试控制器在驻留内存超过 12 GiB 或可用内存低于 1 GiB 时终止本次服务器，并保留失败记录。
+
+\end{document}

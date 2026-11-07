@@ -44,11 +44,12 @@ stage_code() {
         "$package"/README.md "$package"/SUBMISSION-CHECKLIST.md "$dir"/
 }
 
-# 技术文档：部署、模型转换、设计、依赖说明及中英文报告。
+# 技术文档：只放三份 PDF，即转换与部署说明、性能测试报告、设计说明。
+# Markdown 源文、其他报告与历史快照属于技术文档的附件，进入证据槽位。
 stage_docs() {
     local dir=$1
     mkdir -p "$dir"
-    cp -a "$package"/docs "$package"/reports "$package"/Requirements.md "$dir"/
+    cp -a "$package"/technical-docs/*.pdf "$dir"/
 }
 
 # 其他材料附件：清单、核验收据与补充归档。
@@ -56,13 +57,13 @@ stage_docs() {
 stage_evidence() {
     local dir=$1
     mkdir -p "$dir"
-    cp -a "$package"/manifest.json "$dir"/
+    cp -a "$package"/manifest.json "$package"/reports "$dir"/
     tar cf - -C "$package" --exclude 'evidence/k1-final-20261013-r3.tar.gz' evidence |
         tar xf - -C "$dir"
 }
 
 seal() {
-    local name=$1 dir=$2 bytes
+    local name=$1 dir=$2 source=${3:-} bytes
     find "$dir" -name '__pycache__' -type d -prune -exec rm -rf {} +
     (
         cd "$dir"
@@ -73,16 +74,29 @@ seal() {
     # 清单写入会改动目录时间，最后统一目录与清单的时间。
     find "$dir" -type d -exec touch -h -d "@$stamp" {} +
     touch -h -d "@$stamp" "$dir/SHA256SUMS" "$dir/SYMLINKS"
-    # 包级清单在本脚本运行前生成，用作独立参照。
-    (cd "$dir" && sha256sum -c --quiet --ignore-missing "$package/SHA256SUMS")
+    # 内容以包级清单为独立参照。技术文档槽位的内容来自另一个子目录，
+    # 因此按声明的前缀与包内文件逐字节比较。
+    if [ -n "$source" ]; then
+        (cd "$dir" && find . -type f ! -path './SHA256SUMS' ! -path './SYMLINKS' -printf '%P\0' | sort -z |
+            while IFS= read -r -d '' item; do
+                cmp -s "$item" "$package/$source$item" ||
+                    { echo "内容不同：$name/$item" >&2; exit 1; }
+            done)
+    else
+        (cd "$dir" && sha256sum -c --quiet --ignore-missing "$package/SHA256SUMS")
+    fi
     (
         cd "$dir"
         find . -type f ! -path './SHA256SUMS' ! -path './SYMLINKS' -printf '%P\n' |
             sort
     ) > "$output/packed-files.txt"
-    awk '{print $2}' "$package/SHA256SUMS" | sort > "$output/package-files.txt"
-    comm -23 "$output/packed-files.txt" "$output/package-files.txt" > "$output/uncovered.txt"
-    uncovered=$(wc -l < "$output/uncovered.txt")
+    if [ -n "$source" ]; then
+        uncovered=0
+    else
+        awk '{print $2}' "$package/SHA256SUMS" | sort > "$output/package-files.txt"
+        comm -23 "$output/packed-files.txt" "$output/package-files.txt" > "$output/uncovered.txt"
+        uncovered=$(wc -l < "$output/uncovered.txt")
+    fi
     rm -f "$output/packed-files.txt" "$output/package-files.txt" "$output/uncovered.txt"
     # -X 去掉额外属性，-y 保存符号链接。目录项保留，条目顺序固定。
     (
@@ -104,13 +118,14 @@ seal() {
 stage_code "$staging/code-and-scripts"
 stage_docs "$staging/technical-docs"
 stage_evidence "$staging/evidence"
-# 各槽位保留文档上下文，并在实际暂存目录检查所有可达引用。
-for component in code-and-scripts technical-docs evidence; do
+# 代码与证据槽位保留文档上下文，并在实际暂存目录检查所有可达引用。
+# 技术文档槽位只放三份 PDF，不带上下文。
+for component in code-and-scripts evidence; do
     python3 "$(dirname "$script")/portal_context.py" \
         --package "$package" --destination "$staging/$component"
 done
 seal code-and-scripts "$staging/code-and-scripts"
-seal technical-docs "$staging/technical-docs"
+seal technical-docs "$staging/technical-docs" technical-docs/
 seal evidence "$staging/evidence"
 rm -rf "$staging"
 (cd "$output" && sha256sum ./*.zip > SHA256SUMS)

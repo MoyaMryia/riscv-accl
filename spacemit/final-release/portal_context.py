@@ -20,7 +20,7 @@ MAX_UPLOAD_BYTES = 500 * 1000 * 1000
 HISTORICAL_ARCHIVE = Path('project/lab/integrated-20261013/release/k1-unified-20261013-rc1.tar.gz')
 HISTORICAL_REPORT = Path('project/spacemit/reports/2026-10-13-unified-release-candidate.md')
 # 成果包自身的文档目录整目录复制。历史快照 project/ 只按文档引用补文件。
-CONTEXT_DIRS = ('docs', 'reports', 'tools/tcm')
+CONTEXT_DIRS = ('docs', 'tools/tcm')
 # 每个槽位都带清单、入口页与成果包清单文件。
 CONTEXT_FILES = ('README.md', 'SUBMISSION-CHECKLIST.md', 'manifest.json')
 # 引用检查与上下文补齐的文档入口。
@@ -161,7 +161,8 @@ def check_manifest_reports(package):
 
 def check_context(package):
     """从交付入口逐层检查文档链接，不改写原始记录。"""
-    if (package / 'manifest.json').exists():
+    # 清单的报告引用只在携带 reports/ 的槽位核对。
+    if (package / 'manifest.json').exists() and (package / 'reports').is_dir():
         check_manifest_reports(package)
     for name in ENTRY_FILES:
         if not (package / name).is_file():
@@ -223,7 +224,9 @@ def check_archive(archive):
         actual = sorted(str(path.relative_to(root)) + ' -> ' + target for path, target in links)
         if actual != (root / 'SYMLINKS').read_text().splitlines():
             raise SystemExit('上传包符号链接记录不同')
-        result = check_context(root)
+        # 只带 PDF 的技术文档槽位没有入口页，跳过文档链接检查。
+        result = check_context(root) if (root / 'README.md').exists() else {
+            'documents': 0, 'links': 0}
         if (root / 'deploy.py').exists():
             model = root / 'runtime/build/build-receipt.json'
             runs, session, port = temporary / 'runs', 'portal_entry', '18149'

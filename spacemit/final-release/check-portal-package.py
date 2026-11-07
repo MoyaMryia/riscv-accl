@@ -23,6 +23,17 @@ MAX_BYTES = portal_context.MAX_UPLOAD_BYTES
 VOCABULARY = re.compile(r'(^|/)(converter-source|runtime/source)/models/ggml-vocab-[^/]*\.gguf$')
 VOCABULARY_MAX_BYTES = 20 * 1000 * 1000
 VIDEO_SUFFIXES = ('.mp4', '.mov', '.mkv', '.webm', '.avi')
+# 技术文档槽位只放三份 PDF。
+TECHNICAL_DOCS = ('01-model-conversion-and-deployment.pdf',
+                  '02-performance-report.pdf', '03-design.pdf')
+# 每个槽位必须出现的入口文件。
+SLOT_FILES = {
+    'code-and-scripts': ('README.md', 'SUBMISSION-CHECKLIST.md', 'deploy.sh',
+                         'deploy.py', 'rss-watch.py', 'runtime/build/bin/llama-server'),
+    'technical-docs': TECHNICAL_DOCS,
+    'evidence': ('README.md', 'SUBMISSION-CHECKLIST.md', 'manifest.json',
+                 'evidence/report-receipt.json'),
+}
 
 
 def digest(path):
@@ -36,7 +47,7 @@ def pdf_pages(path):
     return int(re.search(r'^Pages:\s+(\d+)$', result.stdout, re.M).group(1))
 
 
-def inspect(archive, receipt, reference):
+def inspect(archive, receipt, reference, docs):
     """解压一个压缩包，逐项核对文件、链接、报告与权重。"""
     result = {'archive': archive.name, 'bytes': archive.stat().st_size}
     if result['bytes'] > MAX_BYTES:
@@ -60,10 +71,33 @@ def inspect(archive, receipt, reference):
                     shutil.copyfileobj(source, output)
         slot = root / PurePosixPath(names[0]).parts[0]
         result['files'] = files
-        result['reports'] = check_reports(slot, receipt, reference)
-        result['pdf_pages'] = check_pages(slot, receipt)
+        result['required'] = check_required(slot)
+        if slot.name == 'technical-docs':
+            result['technical_docs'] = check_docs(slot, docs)
+        if (slot / 'reports').is_dir():
+            result['reports'] = check_reports(slot, receipt, reference)
+            result['pdf_pages'] = check_pages(slot, receipt)
         result['model_weights'] = check_weights(slot)
     return result
+
+
+def check_required(slot):
+    """每个槽位必须包含其固定入口文件；技术文档槽位必须等于报告源。"""
+    names = SLOT_FILES.get(slot.name)
+    if names is None:
+        raise SystemExit('未知槽位：' + slot.name)
+    missing = [name for name in names if not (slot / name).is_file()]
+    if missing:
+        raise SystemExit(f'{slot.name} 缺少文件：{missing[:3]}')
+    return len(names)
+
+
+def check_docs(slot, docs):
+    """技术文档槽位的三份 PDF 必须与报告源逐字节相同。"""
+    for name in TECHNICAL_DOCS:
+        if digest(slot / name) != digest(docs / name):
+            raise SystemExit(f'{slot.name} 的技术文档与报告源不同：{name}')
+    return len(TECHNICAL_DOCS)
 
 
 def check_reports(slot, receipt, reference):
@@ -148,6 +182,7 @@ def main():
     parser.add_argument('--archives', type=Path, required=True)
     parser.add_argument('--video', type=Path)
     parser.add_argument('--reference', type=Path, required=True)
+    parser.add_argument('--docs', type=Path, required=True)
     parser.add_argument('--json', type=Path)
     args = parser.parse_args()
     receipt_path = args.package / 'evidence/report-receipt.json'
@@ -159,7 +194,8 @@ def main():
                if item.resolve() != video]
     if not archive:
         raise SystemExit('没有压缩包：' + str(args.archives))
-    result = {'archives': [inspect(item, receipt, args.reference) for item in archive]}
+    result = {'archives': [inspect(item, receipt, args.reference, args.docs)
+                           for item in archive]}
     result['video'] = check_video(video) if video is not None else None
     result['final_submission_ready'] = video is not None
     text = json.dumps(result, ensure_ascii=False, indent=2)

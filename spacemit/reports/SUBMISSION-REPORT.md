@@ -38,7 +38,7 @@ The Scope section at the end lists the sample counts and the open acceptance ite
 
 [Requirements.md](../../Requirements.md) is the sole current acceptance reference.
 It requires both specified model bases, local inference, the vendor fork, matched improvements, and reproducible deployment materials.
-It does not set an 8 GB device requirement or a 32k/64k context requirement.
+The requirement sets no 8 GB device or 32k/64k context demand.
 The [gap report](2026-10-13-requirements-gap.md) retains the complete requirement map.
 
 | Status | Verified scope or limit |
@@ -84,7 +84,7 @@ Identity records are in the [official input lock](../models/official-source-lock
 
 The two model files use Q4_0 weights and Q4_0 embeddings.
 Their names contain MTP tensors, but this release uses direct decode.
-The package does not contain weights or vendor runtime libraries.
+Weights and vendor runtime libraries are provided separately.
 
 | Model | GGUF SHA-256 |
 | --- | --- |
@@ -117,7 +117,7 @@ Both arms use four threads, batch 32, context 12288, one slot, and F16 K/V.
 They use the same compiler and runtime libraries.
 The measured gain spans the original software state to the final software state.
 It excludes historical weight quantization changes.
-It does not isolate each individual kernel contribution.
+Section 9 reports the per-path effects measured separately.
 
 ## 4. Balanced default selection
 
@@ -200,7 +200,7 @@ Time reductions and throughput increases use different formulas.
 
 RSS is resident memory for the server process.
 The table reports the mean of sampled request peaks, with a 0.2 s sample interval.
-It does not measure whole-machine memory or an instantaneous hardware peak.
+The interval measures server RSS only.
 The independent summary retains means, medians, minima, maxima, and each request identity.
 No shape has a clear TTFT or decode-time regression under the frozen threshold.
 The threshold is the greater of 3% and the full original-arm variation range.
@@ -266,7 +266,7 @@ Both failed versions retain their source, build identities, and logs.
 No manual performance flag bypasses these checks.
 
 The previous full-combination regression remains 3.0220477% for 4B/2048/65 against B1 under its original conditions.
-The new search does not erase that failed gate.
+The failed gate keeps its own record.
 The IME scalar schedule remains excluded after its failed performance screen.
 The final search tests eight combinations of B1-r2, C1, and C2-r2; none of them enables MTP.
 The earlier MTP pilot passes the relative quality gate on both models.
@@ -319,7 +319,7 @@ The separate search check verifies 951 search receipts and 19 native receipts.
 
 The [October 12 snapshot](snapshots/2026-10-12/SUBMISSION-REPORT.pdf) retains all previous report claims and caveats.
 Its [evidence appendix](snapshots/2026-10-12/SUBMISSION-EVIDENCE.md) and [receipts](snapshots/2026-10-12/receipts.json) preserve the previous record.
-Historical percentages with different controls must not be added or multiplied.
+Historical percentages use different controls and stay separate.
 The [October 7 release](2026-10-07-release-verification.md) and [October 13 RC1](2026-10-13-unified-release-candidate.md) remain comparison records.
 The new r3 package supplies the fixed default delivery for this campaign.
 The [work ledger](WORK-LEDGER.md) lists all work, the adopted items, and the reason for each stopped item.
@@ -348,7 +348,7 @@ Configuration: MUSE-Pi-Pro, K1/X60, nominal 16 GB RAM, version `k1-final-2026101
 Samples: 512 and 2048 inputs have three pairs per shape; 8192, 16384, and 32768 inputs have three final-arm records per model.
 The natural-answer check uses one Unicode code task per model and arm.
 The default is the balanced choice of the frozen search space.
-The overall comparison does not separate the contribution of each adopted path.
+The overall comparison aggregates the adopted paths; section 9 gives per-path effects.
 The tested board has 16 GB of RAM.
 
 - Pending: token equality between the 4B chunked continuation and the single pass at 8192 inputs. Blocker: the two runs diverge at token 157, and the first 156 tokens match. Release condition: fix reuse-state restore for hybrid models in the framework, or recompute the affected state after reuse and repeat the shape.

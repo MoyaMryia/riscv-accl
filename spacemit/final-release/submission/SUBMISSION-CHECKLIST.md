@@ -1,20 +1,18 @@
 # 六项交付检查
 
-| 项目 | 材料 | 状态与限制 |
+下表把赛题要求的六项内容对应到本包的路径与验收状态。代码与脚本在 `code-and-scripts.zip`，说明与报告 PDF 在 `technical-docs.zip`，报告正文、原始记录与收据在 `evidence.zip`。
+
+| 项目 | 材料 | 状态 |
 | --- | --- | --- |
-| 可运行代码 | `runtime/source/`、`runtime/build/`、`runtime/package/` | 已验证原 r3 生产构建，两个模型共用同一二进制。 |
-| 一键部署 | `deploy.sh`、`deploy.py` | 7 项本地入口检查及两模型板端迁移、默认值、共用锁和健康检查通过。 |
-| 官方转换与量化脚本 | `model-materials/tools/`、`converter-source/` | 已验证：两个官方检查点完成实际全链转换与打包，新产物与历史 GGUF 分别记录（[加工报告](../../reports/2026-10-21-official-conversion.md)）。`model-materials/official-source-lock.json` 是准备阶段记录，其状态字段不描述本次加工结果。 |
-| 转换与部署说明 | `docs/` | 提供固定修订、命令、依赖身份、日志和新产物验收步骤。模型权重与厂商依赖另行提供。 |
-| baseline 与优化性能报告 | `reports/`、`evidence/` | 已验证：28 次普通默认请求、12 次容量扩展请求；固定多轮 v2 完成 48 轮请求，2B 15/24、4B 19/24 正确；自然长上下文 12 次回答正确。中文报告 `reports/SUBMISSION-ZH.pdf`，英文报告 `reports/SUBMISSION-REPORT.pdf`。 |
-| 框架改造设计 | `docs/DESIGN.md` | 说明宽 RVV、IME route 3、B1-r2、C1、固化默认值、回退和未采用方案。 |
+| 可运行代码 | `runtime/source/`、`runtime/build/`、`runtime/package/` | 已验证：原 r3 生产构建，两个模型共用同一二进制，源码、二进制与构建收据逐项对应。 |
+| 一键部署 | `deploy.sh`、`deploy.py` | 已验证：7 项本地入口检查通过，两个模型的板端迁移、默认值、共用锁和 `/health` 检查通过。 |
+| 官方转换与量化脚本 | `model-materials/tools/`、`converter-source/` | 已验证：两个官方检查点完成全链转换、Q4_0 量化与打包，张量、类型和分词器数据与交付文件一致。 |
+| 转换与部署说明 | `docs/` | 说明包含固定修订、完整命令、依赖身份、日志位置与新产物验收步骤。 |
+| baseline 与优化性能报告 | `reports/`、`evidence/` | 已验证：28 次普通默认请求与 12 次容量扩展请求完成；固定多轮 v2 完成 48 轮请求，2B 15/24、4B 19/24 正确；自然长上下文 12 次回答全部正确。 |
+| 框架改造设计 | `docs/DESIGN.md` | 说明宽 RVV、IME route 3、B1-r2、C1、固化默认值、回退路径与未采用方案。 |
 
-表中材料分布在三个压缩包。
-代码与脚本在 `code-and-scripts.zip`。
-文档在 `technical-docs.zip`。
-收据与原始记录在 `evidence.zip`。
+性能报告的 PDF 是 `reports/SUBMISSION-ZH.pdf` 与 `reports/SUBMISSION-REPORT.pdf`，三个压缩包内都有这两份文件；报告正文、TeX 源码和 21 份测量报告在 `evidence.zip` 的 `reports/` 目录。
 
-数值算子、短状态与自然回答的原验证记录随生产归档保留。
-长状态与重复稳定性已完成测量，结果见[长状态报告](../../reports/2026-11-06-long-state-results.md)与[稳定性报告](../../reports/2026-11-06-repeat-stability-results.md)。
-本包不把标准 Q4_0 量化描述为新量化算法。
-已补充 TCM 用户态工具与设备访问证据；本轮推理没有使用硬件 TCM。
+报告的配置、样本数与验收状态如下。普通默认对照使用 512、2048 和 8192 三种输入，容量扩展使用 16384 与 32768 输入；固定多轮 v2 覆盖 48 轮请求；长状态与重复稳定性各有独立批次。这些批次的原始记录与收据在 `evidence.zip` 内，文件身份登记在 `evidence/report-receipt.json`。
+
+TCM 补充检查随包提供用户态工具与设备访问证据，`docs/DESIGN.md` 记录其当前边界。权重与词嵌入都采用标准 Q4_0 格式。

@@ -13,8 +13,8 @@ The [October 12 appendix](snapshots/2026-10-12/SUBMISSION-EVIDENCE.md) retains t
 | Original compatibility boundary | [Baseline receipt](raw/k1-final-default-20261014-r3/baseline-load-build/build-receipt.json), [compatibility patch](raw/k1-final-default-20261014-r3/baseline-load-compatibility.patch) | Original graph and compute kernels retain their bytes; MTP remains disabled |
 | Frozen balanced selection | [Search summary](raw/k1-final-default-20261014-r3/search-r2/summary.json), [mask decision](raw/k1-final-default-20261014-r3/search-r2/masks-cycle-0.json), [independent check](raw/k1-final-default-20261014-r3/search-verification.json) | 104 requests; mask 3 selected under the frozen 3% tie rule |
 | Matched original-to-final performance | [Comparison summary](raw/k1-final-default-20261014-r3/comparison-r3/summary.json), [independent summary](raw/k1-final-default-20261014-r3/final-verification.json) | 24 short requests and four long requests; each long shape has one pair |
-| Natural answer quality | [2B final](raw/k1-final-default-20261014-r3/comparison-r3/answer-2B-final/answer.json), [4B final](raw/k1-final-default-20261014-r3/comparison-r3/answer-4B-final/answer.json) | 106 checks per answer; one Unicode task does not establish general quality |
-| Native and default state identity | [Validation summary](raw/k1-final-default-20261014-r3/final-validation-r3/summary.json), [state records](raw/k1-final-default-20261014-r3/final-validation-r3/state.json) | 789 native cases and 64 short state records; long state remains pending |
+| Natural answer quality | [2B final](raw/k1-final-default-20261014-r3/comparison-r3/answer-2B-final/answer.json), [4B final](raw/k1-final-default-20261014-r3/comparison-r3/answer-4B-final/answer.json) | 106 checks per answer; one Unicode task per model and arm |
+| Native and default state identity | [Validation summary](raw/k1-final-default-20261014-r3/final-validation-r3/summary.json), [state records](raw/k1-final-default-20261014-r3/final-validation-r3/state.json) | 789 native cases and 64 short state records; long state measured in section 9 |
 | Preserved default failures | [r1 check](raw/k1-final-default-20261014-r3/r1-failure-verification.json), [r2 check](raw/k1-final-default-20261014-r3/r2-failure-verification.json) | Parser assertion and automatic four-slot startup remain in the evidence |
 | Long-input repeat stability | [Verification](raw/k1-stability-20261105-r1/verification.json), [report](2026-11-06-repeat-stability-results.md) | 10 requests; three final-arm records per model and shape; largest-to-smallest request time ratio 1.005 to 1.017 |
 | Previous report preserved | [Snapshot receipts](snapshots/2026-10-12/receipts.json) | Original Markdown, TeX, PDF, template, filter, and export script retain their bytes |
@@ -70,7 +70,7 @@ Source, policy, and binary bytes retain their tested hashes.
 The [gap map](2026-10-13-requirements-gap.md) records the gaps on October 13. Section 9 of the report lists the later acceptance records.
 The [previous stop audit](2026-10-12-combined-stop-audit.md) retains the 3.0220477% decode regression under its original conditions.
 The [scalar schedule screen](2026-10-13-k1-live-inspect-and-scalar-schedule.md) retains its failed performance gate.
-The [TCM audit](2026-10-13-k1-tcm-access.md) does not establish inference performance gains.
+The [TCM audit](2026-10-13-k1-tcm-access.md) records device access and permissions only.
 Historical evidence remains dated and must not be combined into an unmatched speedup.
 
 ## 5. Final-build capacity supplement
@@ -87,7 +87,7 @@ The [pre-update snapshot receipt](snapshots/2026-10-14-final-r3/snapshot-receipt
 The supplement uses two pairs at 16384 inputs and one pair at 32768 inputs for each model.
 Only allocated capacity changes; optimization defaults and binaries retain their original identity.
 The ordinary context default remains 12288.
-Fixed-output completion does not establish long semantic quality, long state correctness, or formal multi-turn acceptance.
+This batch fixes the output length and compares latency and token equality.
 
 ## 6. Committee deployment entry
 

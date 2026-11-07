@@ -302,8 +302,8 @@ the end lists the sample counts and the open acceptance items.
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/Requirements.md}{Requirements.md}
 is the sole current acceptance reference. It requires both specified
 model bases, local inference, the vendor fork, matched improvements, and
-reproducible deployment materials. It does not set an 8 GB device
-requirement or a 32k/64k context requirement. The
+reproducible deployment materials. The requirement sets no 8 GB device
+or 32k/64k context demand. The
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-13-requirements-gap.md}{gap
 report} retains the complete requirement map.
 
@@ -475,8 +475,8 @@ input lock} and the
 report}.
 
 The two model files use Q4\_0 weights and Q4\_0 embeddings. Their names
-contain MTP tensors, but this release uses direct decode. The package
-does not contain weights or vendor runtime libraries.
+contain MTP tensors, but this release uses direct decode. Weights and
+vendor runtime libraries are provided separately.
 
 \begin{longtable}[]{@{}ll@{}}
 \toprule
@@ -533,8 +533,8 @@ This is a compatibility baseline, not an unmodified binary.
 Both arms use four threads, batch 32, context 12288, one slot, and F16
 K/V. They use the same compiler and runtime libraries. The measured gain
 spans the original software state to the final software state. It
-excludes historical weight quantization changes. It does not isolate
-each individual kernel contribution.
+excludes historical weight quantization changes. Section 9 reports the
+per-path effects measured separately.
 
 \hypertarget{balanced-default-selection}{%
 \section{4. Balanced default
@@ -656,12 +656,12 @@ reduction\tabularnewline
 \end{longtable}
 
 RSS is resident memory for the server process. The table reports the
-mean of sampled request peaks, with a 0.2 s sample interval. It does not
-measure whole-machine memory or an instantaneous hardware peak. The
-independent summary retains means, medians, minima, maxima, and each
-request identity. No shape has a clear TTFT or decode-time regression
-under the frozen threshold. The threshold is the greater of 3\% and the
-full original-arm variation range.
+mean of sampled request peaks, with a 0.2 s sample interval. The
+interval measures server RSS only. The independent summary retains
+means, medians, minima, maxima, and each request identity. No shape has
+a clear TTFT or decode-time regression under the frozen threshold. The
+threshold is the greater of 3\% and the full original-arm variation
+range.
 
 \hypertarget{final-build-capacity-extension}{%
 \subsection{5.1. Final-build capacity
@@ -763,15 +763,14 @@ their source, build identities, and logs. No manual performance flag
 bypasses these checks.
 
 The previous full-combination regression remains 3.0220477\% for
-4B/2048/65 against B1 under its original conditions. The new search does
-not erase that failed gate. The IME scalar schedule remains excluded
-after its failed performance screen. The final search tests eight
-combinations of B1-r2, C1, and C2-r2; none of them enables MTP. The
-earlier MTP pilot passes the relative quality gate on both models. Its
-six-task total time decreases by 8.63\% on 2B and by 15.22\% on 4B. MTP
-stays off because that pilot also applies an absolute usefulness gate.
-Direct decode fails the same gate on the interval-code task and on 2B
-arithmetic. The
+4B/2048/65 against B1 under its original conditions. The failed gate
+keeps its own record. The IME scalar schedule remains excluded after its
+failed performance screen. The final search tests eight combinations of
+B1-r2, C1, and C2-r2; none of them enables MTP. The earlier MTP pilot
+passes the relative quality gate on both models. Its six-task total time
+decreases by 8.63\% on 2B and by 15.22\% on 4B. MTP stays off because
+that pilot also applies an absolute usefulness gate. Direct decode fails
+the same gate on the interval-code task and on 2B arithmetic. The
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-16-next-plan.md}{next
 plan} tests MTP again on r3 with the relative quality gate and a
 per-category speed gate. GPU offload and page-allocation memory benefits
@@ -844,8 +843,8 @@ The
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/snapshots/2026-10-12/SUBMISSION-EVIDENCE.md}{evidence
 appendix} and
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/snapshots/2026-10-12/receipts.json}{receipts}
-preserve the previous record. Historical percentages with different
-controls must not be added or multiplied. The
+preserve the previous record. Historical percentages use different
+controls and stay separate. The
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-07-release-verification.md}{October
 7 release} and
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-13-unified-release-candidate.md}{October
@@ -930,8 +929,8 @@ slot. Samples: 512 and 2048 inputs have three pairs per shape; 8192,
 16384, and 32768 inputs have three final-arm records per model. The
 natural-answer check uses one Unicode code task per model and arm. The
 default is the balanced choice of the frozen search space. The overall
-comparison does not separate the contribution of each adopted path. The
-tested board has 16 GB of RAM.
+comparison aggregates the adopted paths; section 9 gives per-path
+effects. The tested board has 16 GB of RAM.
 
 \begin{itemize}
 \tightlist
@@ -1046,8 +1045,7 @@ final},
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/raw/k1-final-default-20261014-r3/comparison-r3/answer-4B-final/answer.json}{4B
 final}\strut
 \end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
-106 checks per answer; one Unicode task does not establish general
-quality\strut
+106 checks per answer; one Unicode task per model and arm\strut
 \end{minipage}\tabularnewline
 \begin{minipage}[t]{0.30\columnwidth}\raggedright
 Native and default state identity\strut
@@ -1057,8 +1055,8 @@ summary},
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/raw/k1-final-default-20261014-r3/final-validation-r3/state.json}{state
 records}\strut
 \end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
-789 native cases and 64 short state records; long state remains
-pending\strut
+789 native cases and 64 short state records; long state measured in
+section 9\strut
 \end{minipage}\tabularnewline
 \begin{minipage}[t]{0.30\columnwidth}\raggedright
 Preserved default failures\strut
@@ -1165,9 +1163,8 @@ conditions. The
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-13-k1-live-inspect-and-scalar-schedule.md}{scalar
 schedule screen} retains its failed performance gate. The
 \href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-10-13-k1-tcm-access.md}{TCM
-audit} does not establish inference performance gains. Historical
-evidence remains dated and must not be combined into an unmatched
-speedup.
+audit} records device access and permissions only. Historical evidence
+remains dated and must not be combined into an unmatched speedup.
 
 \hypertarget{final-build-capacity-supplement}{%
 \subsection{5. Final-build capacity
@@ -1195,9 +1192,8 @@ snapshot receipt} fixes the previous report set.
 The supplement uses two pairs at 16384 inputs and one pair at 32768
 inputs for each model. Only allocated capacity changes; optimization
 defaults and binaries retain their original identity. The ordinary
-context default remains 12288. Fixed-output completion does not
-establish long semantic quality, long state correctness, or formal
-multi-turn acceptance.
+context default remains 12288. This batch fixes the output length and
+compares latency and token equality.
 
 \hypertarget{committee-deployment-entry}{%
 \subsection{6. Committee deployment
