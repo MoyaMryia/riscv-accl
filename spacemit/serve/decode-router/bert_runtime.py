@@ -59,7 +59,11 @@ class Client:
         with self.opener.open(request, timeout=self.timeout) as response:
             return json.load(response)
 
-    def predict(self, text):
+    def encode(self, text):
+        """读取编码器，并返回已检查的选中词元和 CLS 向量。
+
+        这是编码器响应的检查入口。调用方直接使用返回的值。
+        """
         tokens = self.post('/tokenize', {'content': text, 'add_special': False, 'parse_special': True})['tokens']
         if not isinstance(tokens, list) or not all(type(value) is int and 0 <= value < self.head['vocab_size'] for value in tokens):
             raise ValueError('encoder token response differs')
@@ -70,5 +74,9 @@ class Client:
         embedding = data[0]['embedding']
         if not isinstance(embedding, list) or len(embedding) != self.head['hidden_size'] or any(type(value) not in (int, float) or not math.isfinite(value) for value in embedding):
             raise ValueError('encoder vector differs')
+        return selected, embedding
+
+    def predict(self, text):
+        selected, embedding = self.encode(text)
         result = bert_common.classify_embedding(self.head['weights'], self.head['bias'], embedding)
         return {**result, 'selected_token_ids': selected, 'cls_embedding': embedding}

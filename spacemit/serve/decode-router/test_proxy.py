@@ -15,6 +15,38 @@ sys.path.insert(0, str(HERE))
 import proxy
 
 
+class StubGain:
+    """用固定规则检查代理接线，不复制收益头的选路算术。"""
+
+    name = 'gain-test-v1'
+    model_class = '2B'
+
+    def __init__(self):
+        self.calls = []
+
+    def predict(self, text, max_tokens):
+        self.calls.append((text, max_tokens))
+        return {'category': 'code', 'score': 0.9, 'direct_ms': 100.0,
+                'saving_ms': float(max_tokens)}
+
+    def decide(self, prediction, elapsed_ms):
+        return {'route': 'prefix' if prediction['saving_ms'] > 10 else 'direct',
+                'reason': 'stub_rule', 'cost_ms': max(elapsed_ms, 20.0),
+                'margin_ms': 5.0}
+
+
+class FailingGain:
+    """模拟分类失败，检查错误不会变成降级路径。"""
+
+    name = 'gain-test-v1'
+
+    def __init__(self, error):
+        self.error = error
+
+    def predict(self, text, max_tokens):
+        raise self.error
+
+
 class StubServer(ThreadingHTTPServer):
     daemon_threads = False
 
@@ -142,6 +174,166 @@ class ProxyTests(unittest.TestCase):
                 return response.status, response.headers, response.read()
         except HTTPError as error:
             return error.code, error.headers, error.read()
+
+    def start_gain_proxy(self, backends, gain, gain_candidate=False,
+                         gain_model='2B'):
+        server = proxy.make_server(('127.0.0.1', 0), {'min_score': 0.65}, backends, 3,
+                                   gain=gain, gain_candidate=gain_candidate,
+                                   gain_model=gain_model)
+        self.stubs.append(server)
+        thread = threading.Thread(target=server.serve_forever)
+        self.threads.append(thread)
+        thread.start()
+        self.gateway = f'http://127.0.0.1:{server.server_port}'
+
+    def test_gain_mode_requires_explicit_budget_and_manual_bypass(self):
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        gain = StubGain()
+        self.start_gain_proxy(endpoints, gain)
+        base = '{"messages":[{"role":"user","content":"x"}],"max_tokens":%s}'
+        for budget in ('-1', '0', 'true', '"5"', '1' + '0' * 400):
+            status, _, _ = self.send((base % budget).encode())
+            self.assertEqual(status, 400)
+        status, _, _ = self.send(b'{"messages":[{"role":"user","content":"x"}]}')
+        self.assertEqual(status, 400)
+        self.assertEqual(self.records, {})
+        self.assertEqual(gain.calls, [])
+        status, headers, _ = self.send((base % '20').encode())
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['X-Decode-Route'], 'prefix')
+        self.assertEqual(headers['X-Classifier'], 'gain-test-v1')
+        self.assertEqual(headers['X-Route-Reason'], 'stub_rule')
+        self.assertEqual(gain.calls, [('x', 20)])
+        payload = b'{"messages":[{"role":"user","content":"manual"}]}'
+        status, manual_headers, _ = self.send(payload, 'direct')
+        self.assertEqual(status, 200)
+        self.assertEqual(manual_headers['X-Decode-Route'], 'direct')
+        self.assertEqual(self.records['direct'][0], payload)
+        self.assertEqual(gain.calls, [('x', 20)])
+
+    def test_gain_budget_changes_route_and_health_names_the_head(self):
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        gain = StubGain()
+        self.start_gain_proxy(endpoints, gain, gain_candidate=True)
+        with urlopen(self.gateway + '/health', timeout=5) as response:
+            health = json.load(response)
+        self.assertEqual(health['classifier'], 'gain-test-v1')
+        self.assertTrue(health['gain_candidate'])
+        self.assertEqual(health['gain_model'], '2B')
+        self.assertFalse(health['score_guard'])
+        for budget, route in ((5, 'direct'), (20, 'prefix')):
+            payload = ('{"messages":[{"role":"user","content":"x"}],'
+                       '"max_tokens":%d}' % budget).encode()
+            status, headers, _ = self.send(payload)
+            self.assertEqual(status, 200)
+            self.assertEqual(headers['X-Decode-Route'], route)
+
+    def test_gain_log_records_head_candidate_and_model(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import time
+
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        self.start_gain_proxy(endpoints, StubGain())
+        captured = StringIO()
+        payload = b'{"messages":[{"role":"user","content":"x"}],"max_tokens":20}'
+        with redirect_stdout(captured):
+            status, _, _ = self.send(payload)
+            for _ in range(100):
+                if 'gain_model' in captured.getvalue():
+                    break
+                time.sleep(0.01)
+        self.assertEqual(status, 200)
+        records = [json.loads(line) for line in captured.getvalue().splitlines()
+                   if line.startswith('{')]
+        record = records[-1]
+        self.assertEqual(record['classifier'], 'gain-test-v1')
+        self.assertFalse(record['gain_candidate'])
+        self.assertEqual(record['gain_model'], '2B')
+        self.assertEqual(record['intent'], 'code')
+        self.assertFalse(record['score_guard'])
+
+    def test_gain_mode_with_low_score_rejects_score_guard_at_entry(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        gain = StubGain()
+        gain.predict = lambda text, max_tokens: {
+            'category': 'code', 'score': 0.1,
+            'direct_ms': 100.0, 'saving_ms': 20.0}
+        with self.assertRaisesRegex(ValueError, 'score-guard'):
+            proxy.make_server(('127.0.0.1', 0), {'min_score': 0.65}, endpoints, 3,
+                              score_guard=True, gain=gain, gain_model='2B')
+        self.start_gain_proxy(endpoints, gain)
+        status, headers, _ = self.send(
+            b'{"messages":[{"role":"user","content":"x"}],"max_tokens":20}')
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['X-Decode-Route'], 'prefix')
+        base = ['--bert-head', 'head.json', '--bert-url', 'http://127.0.0.1:19003',
+                '--gain-head', 'gain.json', '--gain-model', '2B',
+                '--direct', 'http://127.0.0.1:19001',
+                '--prefix', 'http://127.0.0.1:19002']
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            proxy.main([*base, '--score-guard'])
+
+    def test_gain_log_fields_include_cost_for_direct_and_intent(self):
+        fields = proxy.prediction_fields(
+            {'category': 'code', 'direct_ms': 114.0, 'saving_ms': 26.0},
+            {'route': 'direct', 'reason': 'saving_below_cost',
+             'cost_ms': 26.0, 'margin_ms': 5.0})
+        self.assertEqual(fields, {'intent': 'code', 'pred_direct_ms': 114.0,
+                                  'pred_saving_ms': 26.0, 'margin_ms': 5.0,
+                                  'cost_ms': 26.0})
+
+    def test_gain_classifier_network_failure_is_502_without_fallback(self):
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        self.start_gain_proxy(endpoints, FailingGain(OSError('down')))
+        payload = b'{"messages":[{"role":"user","content":"x"}],"max_tokens":20}'
+        status, _, body = self.send(payload)
+        self.assertEqual(status, 502)
+        self.assertEqual(json.loads(body)['error'], 'classifier unavailable')
+        self.assertEqual(self.records, {})
+
+    def test_gain_internal_error_stops_the_handler_without_fallback(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        self.start_gain_proxy(endpoints, FailingGain(ValueError('broken gain prediction')))
+        payload = b'{"messages":[{"role":"user","content":"x"}],"max_tokens":20}'
+        errors = StringIO()
+        with redirect_stderr(errors), self.assertRaises(http.client.RemoteDisconnected):
+            self.send(payload)
+        self.assertEqual(self.records, {})
+        self.assertIn('internal_failure', errors.getvalue())
+        self.assertIn('ValueError', errors.getvalue())
+
+    def test_gain_cli_arguments_need_encoder_and_model(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        base = ['--direct', 'http://127.0.0.1:19001', '--prefix', 'http://127.0.0.1:19002']
+        for args in (['--model', 'model.json.gz', '--gain-head', 'gain.json',
+                      '--gain-model', '2B', *base],
+                     ['--model', 'model.json.gz', '--gain-model', '2B', *base],
+                     ['--model', 'model.json.gz', '--gain-experimental-candidate', *base],
+                     ['--bert-head', 'head.json', '--bert-url', 'http://127.0.0.1:19003',
+                      '--gain-head', 'gain.json', *base],
+                     ['--bert-head', 'head.json', '--bert-url', 'http://127.0.0.1:19003',
+                      '--gain-head', 'gain.json', '--gain-model', '8B', *base]):
+            with self.subTest(args=args), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                proxy.main(args)
+
+    def test_health_without_gain_keeps_existing_fields(self):
+        endpoints = {name: self.add_stub(name) for name in ('direct', 'prefix')}
+        self.start_proxy(endpoints)
+        with urlopen(self.gateway + '/health', timeout=5) as response:
+            health = json.load(response)
+        self.assertNotIn('classifier', health)
+        self.assertNotIn('gain_candidate', health)
+        status, headers, _ = self.send(b'{"messages":[{"role":"user","content":"x"}]}', 'direct')
+        self.assertEqual(status, 200)
 
     def test_bert_callback_uses_local_http_prediction_and_marks_response(self):
         prediction_server = self.add_prediction_server({'category': 'code', 'score': 0.91})
@@ -335,7 +527,8 @@ class ProxyTests(unittest.TestCase):
         response = urlopen(request, timeout=5)
         try:
             self.assertEqual(response.readline(), b'data: first\n')
-            self.assertTrue(self.events['stream'].is_set())
+            self.assertTrue(self.events['stream'].wait(5))
+            self.assertFalse(self.events['stream-done'].is_set())
         finally:
             self.events['stream-release'].set()
             rest = response.read()

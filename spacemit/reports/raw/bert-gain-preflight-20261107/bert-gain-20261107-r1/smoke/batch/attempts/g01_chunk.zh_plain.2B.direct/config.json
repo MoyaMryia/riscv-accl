@@ -1,0 +1,129 @@
+{
+ "attempt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r1/smoke/batch/attempts/g01_chunk.zh_plain.2B.direct",
+ "row": {
+  "id": "g01_chunk.zh_plain.2B.direct",
+  "pair_id": "g01_chunk.zh_plain.2B",
+  "case_id": "g01_chunk.zh_plain",
+  "group": "g01_chunk",
+  "split": "train",
+  "variant": "zh_plain",
+  "model": "2B",
+  "arm": "direct",
+  "text": "实现 Python 纯函数 chunk。chunk(items, size) 按顺序把列表 items 切成连续的子列表。每个子列表最多有 size 个元素，最后一段可以更短。size 必须是正整数，否则抛出 ValueError。空列表返回空列表。函数不得修改 items。 只输出 Python 源码，不要输出解释、导入语句、类或测试代码。",
+  "functions": [
+   "chunk"
+  ],
+  "tests": [
+   {
+    "call": [
+     "chunk",
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     2
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5
+     ]
+    ]
+   },
+   {
+    "call": [
+     "chunk",
+     [],
+     3
+    ],
+    "expect": []
+   },
+   {
+    "call": [
+     "chunk",
+     [
+      1,
+      2
+     ],
+     5
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   {
+    "call": [
+     "chunk",
+     [
+      1,
+      2,
+      3
+     ],
+     3
+    ],
+    "expect": [
+     [
+      1,
+      2,
+      3
+     ]
+    ]
+   },
+   {
+    "raises": [
+     "chunk",
+     [
+      1,
+      2
+     ],
+     0
+    ]
+   },
+   {
+    "raises": [
+     "chunk",
+     [
+      1
+     ],
+     2.5
+    ]
+   }
+  ]
+ },
+ "paths": {
+  "server": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/build/bin/llama-server",
+  "models": "/home/moyamryia/Projects/spacemit-llama/models",
+  "spert": "/home/moyamryia/Projects/spacemit-llama/spert/spine-runtime.riscv64.0.6.2",
+  "tcm": "/home/moyamryia/Projects/llm-bench/.toolchain/spine-tcm",
+  "manifest": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r1/manifest.json",
+  "build_receipt": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r1/build-receipt.json",
+  "chat": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r1/tools/chat.py",
+  "effective": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r1/tools/effective.py",
+  "cases": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/bert-gain-20261107-r1/tools/cases.json"
+ },
+ "system_message": "请只输出 Python 源码。不要输出导入语句、类或测试代码。",
+ "output_tokens": 256,
+ "request_deadline_s": 600,
+ "context": 12288,
+ "port": 18140,
+ "log_verbosity": 4,
+ "draft_max": 3,
+ "model_files": {
+  "2B": "Qwen3.5-2B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+  "4B": "Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf"
+ },
+ "retries": 0
+}

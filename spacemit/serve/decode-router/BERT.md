@@ -18,6 +18,14 @@
 模型身份、提交时间与在线状态见[版本澄清](../../reports/2026-10-21-routing-version-clarification.md)。
 收益数字与采用条件见[文档字符串规则报告](../../reports/2026-10-21-2b-mtp-docstring-rule-validation.md)。
 
+## 收益预测实验
+
+新增收益头预测直接解码时长与 MTP 节省时长，编码器权重保持 `bert-router-v1`。
+训练、配对采集与显式代理参数见[收益预测工具](../../bench/bert-gain/README.md)。
+原生核对、功能失败与正式采集状态见[预检报告](../../reports/2026-11-07-bert-gain-preflight.md)。
+候选头在文件内标记身份，改名后仍要求显式实验参数。
+生产默认保持直接解码。
+
 ## 已训练模型
 
 本机模型包为 `lab/router-bert-20261018/bert-router-v1.tar.gz`。

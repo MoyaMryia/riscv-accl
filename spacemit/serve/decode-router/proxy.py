@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 from pathlib import Path
+import sys
 import threading
 import time
 import urllib.error
@@ -37,9 +38,54 @@ def response_length(value):
     return length
 
 
-def make_server(address, model, backends, upstream_timeout, score_guard=False, *, predictor=None, classifier_name='ngram'):
+def request_budget(payload):
+    """读取收益模式要求的显式输出预算。
+
+    收益模式不根据请求内容猜测输出上限。
+    缺少预算或预算无效时在请求入口返回 400。
+    """
+    value = payload.get('max_tokens')
+    if type(value) is not int or value <= 0:
+        raise ValueError('gain mode requires a positive integer max_tokens')
+    try:
+        float(value)
+    except OverflowError as error:
+        raise ValueError('gain mode requires a positive integer max_tokens') from error
+    return value
+
+
+def prediction_fields(prediction, decision):
+    """返回收益预测的日志字段。
+
+    分类成本对直连和 MTP 路线都计入。
+    """
+    return {'intent': prediction['category'],
+            'pred_direct_ms': prediction['direct_ms'],
+            'pred_saving_ms': prediction['saving_ms'],
+            'margin_ms': decision['margin_ms'],
+            'cost_ms': decision['cost_ms']}
+
+
+class RoutingServer(ThreadingHTTPServer):
+    """记录内部请求失败，并让失败的处理器停止。"""
+
+    def handle_error(self, request, client_address):
+        event = {'status': 'internal_failure', 'event': 'request_handler_failed'}
+        print(json.dumps(event), file=sys.stderr, flush=True)
+        super().handle_error(request, client_address)
+
+
+def make_server(address, model, backends, upstream_timeout, score_guard=False, *,
+                predictor=None, classifier_name='ngram', gain=None,
+                gain_candidate=False, gain_model=None):
+    if gain is not None and score_guard:
+        raise ValueError('--score-guard is not compatible with gain mode')
+    if gain is None and (gain_candidate or gain_model is not None):
+        raise ValueError('gain candidate and model require gain mode')
     gate = threading.Lock()
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    if gain is not None:
+        classifier_name = gain.name
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
@@ -58,7 +104,10 @@ def make_server(address, model, backends, upstream_timeout, score_guard=False, *
             if self.path == '/health':
                 health = {'gateway': 'ready', 'routes': list(backends), 'score_guard': score_guard}
                 if classifier_name != 'ngram':
-                    health['classifier'] = 'bert'
+                    health['classifier'] = classifier_name
+                if gain is not None:
+                    health['gain_candidate'] = gain_candidate
+                    health['gain_model'] = gain_model
                 self.json_response(200, health)
             else:
                 self.json_response(404, {'error': 'unknown endpoint'})
@@ -93,6 +142,7 @@ def make_server(address, model, backends, upstream_timeout, score_guard=False, *
                 payload = json.loads(data)
                 text = policy.request_text(payload)
                 mode = policy.check_mode(self.headers.get('X-Decode-Mode', 'auto').strip(), backends)
+                budget = request_budget(payload) if mode == 'auto' and gain is not None else None
             except TimeoutError:
                 self.json_response(408, {'error': 'request body timeout'})
                 return
@@ -101,10 +151,20 @@ def make_server(address, model, backends, upstream_timeout, score_guard=False, *
                 return
             prediction = None
             classify_ms = 0.0
+            gain_fields = {}
             if mode == 'auto':
                 begin = time.perf_counter()
                 try:
-                    prediction = predictor(text) if predictor is not None else classifier.predict(model, text)
+                    if gain is not None:
+                        prediction = gain.predict(text, budget)
+                        elapsed_ms = (time.perf_counter() - begin) * 1000
+                        decision = gain.decide(prediction, elapsed_ms)
+                        classify_ms = elapsed_ms
+                        gain_fields = prediction_fields(prediction, decision)
+                    else:
+                        prediction = predictor(text) if predictor is not None else classifier.predict(model, text)
+                        decision = policy.choose(model, prediction, backends, score_guard=score_guard)
+                        classify_ms = (time.perf_counter() - begin) * 1000
                 except urllib.error.HTTPError as error:
                     error.close()
                     self.json_response(502, {'error': 'classifier unavailable', 'type': type(error).__name__})
@@ -120,8 +180,6 @@ def make_server(address, model, backends, upstream_timeout, score_guard=False, *
                         'classify_ms': (time.perf_counter() - begin) * 1000, 'queue_ms': 0.0,
                         'status': 'classifier_error'}), flush=True)
                     return
-                decision = policy.choose(model, prediction, backends, score_guard=score_guard)
-                classify_ms = (time.perf_counter() - begin) * 1000
             else:
                 decision = {'route': mode, 'reason': 'manual'}
             route = decision['route']
@@ -176,13 +234,18 @@ def make_server(address, model, backends, upstream_timeout, score_guard=False, *
                         self.log_error('relay transport failed: %s', type(error).__name__)
                 finally:
                     self.close_connection = True
-                    print(json.dumps({'route': route, 'reason': decision['reason'], 'classifier': classifier_name,
+                    record = {'route': route, 'reason': decision['reason'], 'classifier': classifier_name,
                         'score_guard': score_guard,
                         'category': prediction['category'] if prediction else None,
                         'score': prediction['score'] if prediction else None,
-                        'classify_ms': classify_ms, 'queue_ms': wait_ms, 'status': status}), flush=True)
+                        'classify_ms': classify_ms, 'queue_ms': wait_ms, 'status': status}
+                    if gain is not None:
+                        record['gain_candidate'] = gain_candidate
+                        record['gain_model'] = gain_model
+                    record.update(gain_fields)
+                    print(json.dumps(record), flush=True)
 
-    return ThreadingHTTPServer(address, Handler)
+    return RoutingServer(address, Handler)
 
 
 def main(argv=None):
@@ -192,6 +255,9 @@ def main(argv=None):
     model_group.add_argument('--bert-head')
     parser.add_argument('--bert-url')
     parser.add_argument('--bert-timeout', type=float, default=30)
+    parser.add_argument('--gain-head')
+    parser.add_argument('--gain-model', metavar='2B|4B')
+    parser.add_argument('--gain-experimental-candidate', action='store_true')
     parser.add_argument('--direct', required=True)
     parser.add_argument('--prefix', required=True)
     parser.add_argument('--full')
@@ -204,10 +270,33 @@ def main(argv=None):
         parser.error('use a valid port and a positive timeout')
     if (args.bert_head is not None) != (args.bert_url is not None):
         parser.error('--bert-url must be used with --bert-head')
+    if args.gain_head is not None:
+        if args.bert_head is None:
+            parser.error('--gain-head requires --bert-head and --bert-url')
+        if args.gain_model is None:
+            parser.error('--gain-model is required with --gain-head')
+        if args.score_guard:
+            parser.error('--score-guard is not compatible with gain mode')
+    elif args.gain_model is not None:
+        parser.error('--gain-model requires --gain-head')
+    elif args.gain_experimental_candidate:
+        parser.error('--gain-experimental-candidate requires --gain-head')
     backends = policy.check_backends({name: getattr(args, name) for name in policy.ROUTES if getattr(args, name)})
     predictor = None
+    gain = None
+    gain_candidate = False
     classifier_name = 'ngram'
-    if args.bert_head is not None:
+    if args.gain_head is not None:
+        import gain_runtime
+        try:
+            gain = gain_runtime.Client(args.gain_head, args.bert_head, args.bert_url,
+                                       args.bert_timeout, args.gain_model,
+                                       args.gain_experimental_candidate)
+        except ValueError as error:
+            parser.error(str(error))
+        model = gain.head
+        gain_candidate = gain.candidate
+    elif args.bert_head is not None:
         import bert_runtime
         client = bert_runtime.Client(args.bert_head, args.bert_url, args.bert_timeout)
         model = client.head
@@ -218,7 +307,9 @@ def main(argv=None):
     if args.request_lock:
         args.request_lock.touch(exist_ok=True)
     server = make_server(('127.0.0.1', args.port), model, backends, args.upstream_timeout,
-                         args.score_guard, predictor=predictor, classifier_name=classifier_name)
+                         args.score_guard, predictor=predictor, classifier_name=classifier_name,
+                         gain=gain, gain_candidate=gain_candidate,
+                         gain_model=args.gain_model)
     if args.request_lock:
         import request_lease
         request_lease.install(server, args.request_lock)

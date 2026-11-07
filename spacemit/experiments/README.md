@@ -14,6 +14,7 @@ the base and the patch-order instructions of each experiment.
 
 | Experiment | Present interpretation |
 | --- | --- |
+| [BERT gain head](2026-11-07-bert-gain.md), [r2](2026-11-07-bert-gain-r2.md), [r3](2026-11-07-bert-gain-r3.md) | [Preflight](../reports/2026-11-07-bert-gain-preflight.md): 48 native vectors pass; four smoke requests fail functional checks. The 192-request batch is active. |
 | [Per-path ablation](2026-11-06-ablation.md) | [Completed](../reports/2026-11-07-ablation-results.md): all 10 arms pass. Wide RVV is the largest contributor; B1-r2 mainly helps decode. |
 | [Official artifact load](2026-11-06-official-load.md) | [Completed](../reports/2026-11-06-official-load-results.md): both official artifacts load and answer Paris. |
 | [Long state correctness](2026-11-06-long-state.md) | [Completed](../reports/2026-11-06-long-state-results.md): 2B passes all shapes. 4B failed on the 16-token budget. |
