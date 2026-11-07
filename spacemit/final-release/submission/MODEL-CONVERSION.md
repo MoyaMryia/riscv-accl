@@ -9,6 +9,7 @@
 现用实测 GGUF 来自历史第三方 GGUF 加工，不能标记为本次官方全链转换产物。
 原始来源说明和输入身份保存在 `model-materials/REPRODUCIBILITY.md` 与 `official-source-lock.json`。
 原始说明中的仓库链接保留其历史含义。
+本页的 `converter-source/`、`model-materials/` 与 `runtime/` 路径位于 `code-and-scripts.zip`。
 本页提供成果包内可直接定位的命令。
 
 | 规格 | 官方后训练仓库 | 固定修订 |

@@ -10,7 +10,8 @@
 补测收据、两模型新入口检查和报告均随包保存。
 最终归档与解压核验身份见本目录的 `committee-receipt.json`。
 2026-10-22 同步后的成果包归档身份见[package-receipt.json](package-receipt.json)。
-该归档已按[归档清理记录](../../lab/README.md)删除；当前上传包身份见 `lab/portal-upload-20261107-r7/SHA256SUMS`。
+该归档已按[归档清理记录](../../lab/README.md)删除。
+当前上传包保存在本机 `final-release/portal-upload/`，身份见该目录的 `SHA256SUMS` 与 `preflight.json`。
 本目录原有 r3 元数据与原归档身份仍保留。
 
 已验证版本为 `k1-final-20261013-r3`。
@@ -55,7 +56,8 @@ python3 spacemit/final-release/update-package.py
 
 同步覆盖 `reports/`、`project/`、入口页、`manifest.json` 与 `SHA256SUMS`。
 脚本不改写 `evidence/` 中的原始归档，也不复制模型权重。
-报告身份见[report-receipt.json](report-receipt.json)；本次同步的计数与归档身份见 `evidence/report-refresh-receipt.json`。
+本目录的 [report-receipt.json](report-receipt.json) 记录仓库原文的报告身份；包内 `reports/` 的链接已改写，其身份以 `evidence/report-receipt.json` 为准。
+本次同步的计数与归档身份见 `evidence/report-refresh-receipt.json`。
 原 r3 和委员会成果包的归档、生产模型、二进制与默认配置保持不变。
 原归档内的说明按冻结时的状态读取。
 

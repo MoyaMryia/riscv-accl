@@ -9,7 +9,7 @@ cd "$(dirname "$script")/../.."
 repo=$PWD
 package=$repo/final-release
 output=${1:?用法：spacemit/final-release/pack-portal.sh <相对仓库根的新输出目录>}
-max_bytes=$((500 * 1000 * 1000))
+max_bytes=$(cd "$(dirname "$script")" && python3 -c 'import portal_context; print(portal_context.MAX_UPLOAD_BYTES)')
 # 目录时间取包级清单的时间，重复运行生成相同字节。
 stamp=$(stat -c %Y "$package/SHA256SUMS")
 

@@ -18,6 +18,8 @@ class ContextTests(unittest.TestCase):
             (root / name).mkdir(parents=True, exist_ok=True)
         (root / 'README.md').write_text('[部署](docs/guide.md)\n')
         (root / 'SUBMISSION-CHECKLIST.md').write_text('已完成测量。\n')
+        (root / 'manifest.json').write_text(
+            json.dumps({'validation_reports': ['reports/current.md']}))
         (root / 'docs/guide.md').write_text('[结果](../reports/current.md)\n')
         (root / 'reports/current.md').write_text(
             '[历史](../project/spacemit/reports/2026-10-13-unified-release-candidate.md)\n')
@@ -48,6 +50,106 @@ class ContextTests(unittest.TestCase):
             (target / 'reports/current.md').unlink()
             with self.assertRaisesRegex(SystemExit, 'reports/current.md'):
                 context.check_context(target)
+
+    def test_unreferenced_history_files_stay_out_of_the_slot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'package', root / 'slot'
+            self.fixture(source)
+            context.prepare_source(source)
+            (source / 'project/spacemit/reports/raw').mkdir(parents=True)
+            (source / 'project/spacemit/reports/raw/big.log').write_text('x' * 4096)
+            stats = context.copy_context(source, target)
+            self.assertTrue((target / context.HISTORICAL_REPORT).is_file())
+            self.assertFalse((target / 'project/spacemit/reports/raw/big.log').exists())
+            self.assertEqual(stats['referenced_files'], 2)
+
+    def test_small_linked_directory_is_copied_and_a_large_one_is_not(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'package', root / 'slot'
+            self.fixture(source)
+            context.prepare_source(source)
+            small = source / 'project/spacemit/reports/raw/small'
+            small.mkdir(parents=True)
+            (small / 'verify.log').write_text('five bytes\n')
+            large = source / 'project/spacemit/reports/raw/large'
+            large.mkdir(parents=True)
+            for index in range(context.DIRECTORY_LIMIT['files'] + 1):
+                (large / f'{index}.log').write_text('x\n')
+            (source / 'reports/current.md').write_text(
+                '[小目录](../project/spacemit/reports/raw/small/)\n'
+                '[大目录](../project/spacemit/reports/raw/large/)\n')
+            stats = context.copy_context(source, target)
+            self.assertEqual((target / 'project/spacemit/reports/raw/small/verify.log').read_text(),
+                             'five bytes\n')
+            self.assertTrue((target / 'project/spacemit/reports/raw/large').is_dir())
+            self.assertFalse((target / 'project/spacemit/reports/raw/large/0.log').exists())
+            self.assertEqual(stats['pruned_directories'], ['project/spacemit/reports/raw/large'])
+
+    def test_linked_empty_directory_is_created(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'package', root / 'slot'
+            self.fixture(source)
+            context.prepare_source(source)
+            (source / 'project/spacemit/reports/empty').mkdir(parents=True)
+            (source / 'reports/current.md').write_text(
+                '[空目录](../project/spacemit/reports/empty/)\n')
+            context.copy_context(source, target)
+            self.assertTrue((target / 'project/spacemit/reports/empty').is_dir())
+            context.check_context(target)
+
+    def test_directory_byte_limit_prunes_a_single_large_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'package', root / 'slot'
+            self.fixture(source)
+            context.prepare_source(source)
+            large = source / 'project/spacemit/reports/large'
+            large.mkdir(parents=True)
+            with (large / 'samples.jsonl').open('wb') as stream:
+                stream.seek(context.DIRECTORY_LIMIT['bytes'])
+                stream.write(b'x')
+            (source / 'reports/current.md').write_text(
+                '[大文件目录](../project/spacemit/reports/large/)\n')
+            stats = context.copy_context(source, target)
+            self.assertTrue((target / 'project/spacemit/reports/large').is_dir())
+            self.assertFalse((target / 'project/spacemit/reports/large/samples.jsonl').exists())
+            self.assertEqual(stats['pruned_directories'],
+                             ['project/spacemit/reports/large'])
+
+    def test_context_link_outside_the_slot_stops_the_copy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'package', root / 'slot'
+            self.fixture(source)
+            context.prepare_source(source)
+            (root / 'outside.md').write_text('outside\n')
+            (source / 'reports/current.md').write_text('[外部](../../../outside.md)\n')
+            with self.assertRaisesRegex(SystemExit, '上下文链接越界'):
+                context.copy_context(source, target)
+
+    def test_symbolic_link_context_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'package', root / 'slot'
+            self.fixture(source)
+            context.prepare_source(source)
+            (source / 'project/spacemit/reports/inside.md').write_text('inside\n')
+            (source / 'project/spacemit/reports/alias.md').symlink_to('inside.md')
+            (source / 'reports/current.md').write_text(
+                '[别名](../project/spacemit/reports/alias.md)\n')
+            with self.assertRaisesRegex(SystemExit, '符号链接'):
+                context.copy_context(source, target)
+
+    def test_missing_entry_document_stops_the_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root)
+            (root / 'README.md').unlink()
+            with self.assertRaisesRegex(SystemExit, '入口文档'):
+                context.check_context(root)
 
     def test_external_writing_reference_uses_the_public_source(self):
         with tempfile.TemporaryDirectory() as directory:

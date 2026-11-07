@@ -1,6 +1,6 @@
 # Submission evidence appendix
 
-Evidence cutoff: October 16, 2026, Asia/Singapore, with later acceptance records to November 6, 2026.
+Evidence cutoff: October 16, 2026, Asia/Singapore, with later acceptance records to November 7, 2026.
 This appendix supports the [current report](SUBMISSION-REPORT.md).
 The [October 12 appendix](snapshots/2026-10-12/SUBMISSION-EVIDENCE.md) retains the previous claim map in full.
 

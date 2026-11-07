@@ -24,6 +24,9 @@ find . -type l -printf '%P -> %l\n' | LC_ALL=C sort | diff - SYMLINKS
 
 每个压缩包提供独立的文件清单与符号链接记录。
 三个槽位分别保存代码、技术文档和证据，每个槽位都包含所引用的文档上下文。
+下表覆盖三个压缩包。
+`runtime/`、`converter-source/`、`model-materials/` 与 `deploy.sh` 只出现在 `code-and-scripts.zip`。
+`evidence/` 只出现在 `evidence.zip`。
 
 ## 内容
 
@@ -72,13 +75,13 @@ bash deploy.sh /absolute/path/to/model.gguf
 - 自然长上下文：短、16k、32k 档位共 12 次回答全部正确（[报告](../../reports/2026-10-22-long-context-natural-results.md)）。
 - 重复稳定性：10 次补充请求通过（[报告](../../reports/2026-11-06-repeat-stability-results.md)）。
 - 长状态：两个模型完成召回与分块续写测量，正负结果分别记录（[报告](../../reports/2026-11-06-long-state-results.md)）。
-- 逐项路径贡献：同一 r3 二进制完成 10 个臂的测量（[报告](../../reports/2026-11-07-ablation-results.md)）。
+- 逐项路径贡献：同一 r3 二进制完成 5 个臂、2 个模型的 10 次测量（[报告](../../reports/2026-11-07-ablation-results.md)）。
 
 ## 适用范围
 
 [模型转换说明](MODEL-CONVERSION.md)提供从固定官方检查点开始的完整命令。
 当前实测使用历史加工的两个固定 GGUF。
-旧独立硬件测试结果属于各自历史配置，不计入本发布推理收益；仓库内的完整范围见 `spacemit/reports/HISTORY.md`。
+旧独立硬件测试结果属于各自历史配置，不计入本发布推理收益；仓库内的完整范围见 `project/spacemit/reports/HISTORY.md`。
 本包不包含模型权重、厂商运行库或凭据。
 16k／32k 补测只扩大上下文容量，普通默认容量仍为 12288。
 配置与样本数见综合报告的“适用范围”。

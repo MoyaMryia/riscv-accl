@@ -2,6 +2,7 @@
 
 ## 运行库
 
+本页的 `runtime/`、`converter-source/` 与 `model-materials/` 路径位于 `code-and-scripts.zip`。
 目标为 K1、Linux 和 RISC-V 64 位用户空间。
 运行必须提供 Python 3、Bash、tmux、flock 和系统 C／C++ 动态库。
 服务检查还需要 `curl`。
@@ -47,10 +48,10 @@
 
 TCM 用户态库随 0.6.0 的发布包提供，SPERT 使用 0.6.2 发布包。
 解包得到的运行库散列与上表“运行库”一节相同。
-核对脚本与期望值见 `reports` 侧的原始记录：先运行
-`python3 verify-dependencies.py --check <下载目录>`，再运行
+核对脚本见[依赖核对记录](../../reports/raw/dependency-check-20261106-r1/verify-dependencies.py)。
+先运行 `python3 verify-dependencies.py --check <下载目录>`，再运行
 `--record runtime/build/build-receipt.json`。
-两者都以 `expected.json` 为唯一定义。
+两者都以 [expected.json](../../reports/raw/dependency-check-20261106-r1/expected.json) 为唯一定义。
 
 ## 实测模型
 

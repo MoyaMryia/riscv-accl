@@ -12,7 +12,7 @@ import shutil
 import subprocess
 
 from report_files import REPORTS, sha
-from portal_context import LINK, check_manifest_reports, local, prepare_source
+from portal_context import LINK, check_manifest_reports, entry_points, local, prepare_source
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,13 +27,18 @@ ENTRY_PAGES = {
     'docs/MODEL-CONVERSION.md': 'MODEL-CONVERSION.md',
 }
 NOT_IN_SUMS = {'SHA256SUMS', 'evidence/report-refresh-receipt.json'}
+# 上传包输出目录不进入成果包清单，避免压缩包引用自身。
+NOT_IN_SUMS_DIRS = ('portal-upload',)
 # 部署入口与软内存记录器随包更新。
 TOP_FILES = ('deploy.sh', 'deploy.py', 'rss-watch.py')
 
 
 def package_text(text, destination):
     prefix = '' if destination in ('README.md', 'SUBMISSION-CHECKLIST.md') else '../'
+    # 原始记录与运行材料只存在于 project/ 与 runtime/。
+    text = text.replace('(../../reports/raw/', f'({prefix}project/spacemit/reports/raw/')
     text = text.replace('(../../reports/', f'({prefix}reports/')
+
     text = text.replace('(../../tcm/README.md)', f'({prefix}tcm/README.md)'
                         if prefix else '(tools/tcm/README.md)')
     if destination == 'README.md':
@@ -128,12 +133,7 @@ def update_manifest(package, receipt):
 def check_links(package):
     check_manifest_reports(package)
     checked = 0
-    paths = [package / 'README.md', package / 'SUBMISSION-CHECKLIST.md',
-             *sorted((package / 'docs').glob('*.md')),
-             *sorted((package / 'reports').glob('*.md')),
-             package / 'model-materials/README.md',
-             package / 'model-materials/tools/README.md']
-    for path in paths:
+    for path in entry_points(package):
         for _, target in LINK.findall(path.read_text(encoding='utf-8')):
             if not local(target):
                 continue
@@ -147,7 +147,10 @@ def check_links(package):
 def write_sums(package):
     lines = []
     for path in sorted(package.rglob('*')):
-        if path.is_file() and not path.is_symlink() and path.relative_to(package).as_posix() not in NOT_IN_SUMS:
+        relative = path.relative_to(package)
+        if relative.parts[0] in NOT_IN_SUMS_DIRS:
+            continue
+        if path.is_file() and not path.is_symlink() and relative.as_posix() not in NOT_IN_SUMS:
             lines.append(f'{sha(path)}  {path.relative_to(package).as_posix()}\n')
     (package / 'SHA256SUMS').write_text(''.join(lines), encoding='utf-8')
     return len(lines)
@@ -186,7 +189,7 @@ def main():
         'project_paths': len(seen),
         'production_archive_sha256': sha(production_archive),
         'source_commit': source_receipt['commit'],
-        'not_in_sum': sorted(NOT_IN_SUMS),
+        'not_in_sum': sorted(NOT_IN_SUMS | {name + '/' for name in NOT_IN_SUMS_DIRS}),
     }
     (package / 'evidence/report-refresh-receipt.json').write_text(
         json.dumps(receipt, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

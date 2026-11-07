@@ -4,19 +4,20 @@
 
 目标是在 K1 上用同一生产构建改善两个模型的预填充、解码与长上下文性能。
 实现基于 SpaceMiT `llama.cpp` 固定提交 `a990751d55a4c54acf2bb77d44282c2093652359`。
+本章的 `runtime/` 路径位于 `code-and-scripts.zip`。
 完整改动位于 `runtime/package/unified.patch`。
 生产版本为 `k1-final-20261013-r3`。
-编译默认值位于 `ggml/include/spine-k1-defaults.h`，选择记录位于 `runtime/package/default-policy.json`。
+编译默认值位于 `runtime/source/ggml/include/spine-k1-defaults.h`，选择记录位于 `runtime/package/default-policy.json`。
 
 ## 最终启用路径
 
 | 改造 | 主要代码 | 行为与边界 |
 | --- | --- | --- |
-| 宽 RVV 注意力 | `ggml/src/ggml-cpu/spacemit/rvv_kernels.cpp` | 使用 K1 向量路径；保持 F16 K/V 与主输出精度。 |
-| IME route 3 | `ggml/src/ggml-cpu/spacemit/ime.cpp` | 改变已支持矩阵乘形状的分派；不支持形状保留回退路径。 |
-| B1-r2 组内注意力 | `ggml/src/ggml-cpu/spine-k1-local-attention.h` | 同组查询头复用 K/V 加载，使用线程独立临时区；形状与边界不匹配时回退。 |
-| C1 状态卷积 | `src/models/spine-k1-ssm-conv.h`、`ggml/src/ggml-cpu/spine-k1-ssm-kernel.h` | 调整状态卷积路径；保持状态与重置语义并检查回退。 |
-| 固化默认配置 | `common/arg.cpp`、`common/common.h`、`tools/server/server-context.cpp` | 固定四线程、批大小 32、上下文 12288、单槽及 F16 缓存。 |
+| 宽 RVV 注意力 | `runtime/source/ggml/src/ggml-cpu/spacemit/rvv_kernels.cpp` | 使用 K1 向量路径；保持 F16 K/V 与主输出精度。 |
+| IME route 3 | `runtime/source/ggml/src/ggml-cpu/spacemit/ime.cpp` | 改变已支持矩阵乘形状的分派；不支持形状保留回退路径。 |
+| B1-r2 组内注意力 | `runtime/source/ggml/src/ggml-cpu/spine-k1-local-attention.h` | 同组查询头复用 K/V 加载，使用线程独立临时区；形状与边界不匹配时回退。 |
+| C1 状态卷积 | `runtime/source/src/models/spine-k1-ssm-conv.h`、`runtime/source/ggml/src/ggml-cpu/spine-k1-ssm-kernel.h` | 调整状态卷积路径；保持状态与重置语义并检查回退。 |
+| 固化默认配置 | `runtime/source/common/arg.cpp`、`runtime/source/common/common.h`、`runtime/source/tools/server/server-context.cpp` | 固定四线程、批大小 32、上下文 12288、单槽及 F16 缓存。 |
 
 上表各项的来源边界如下。
 宽 RVV 注意力与 IME1 矩阵内核由厂商源码提供；本项目把宽 RVV 路径改为默认启用，并完成数值与性能验证。
@@ -78,7 +79,7 @@ IME 标量调度候选因初筛失败而排除。
 本发布没有实现 GPU 加速、KV 压缩或分页内存收益。
 模型缓冲区的 TCM 映射核验见[TCM 调查报告](../../reports/2026-10-16-final-release-tcm.md)。
 旧独立硬件测试结果的范围见[交付说明](../README.md)适用范围。
-长状态的未决项见[交付说明](../README.md)适用范围。
+长状态的未决项见[长状态报告](../../reports/2026-11-06-long-state-results.md)适用范围。
 重复稳定性的结果见[重复稳定性报告](../../reports/2026-11-06-repeat-stability-results.md)。
 
 ## TCM 用户态工具与当前路径

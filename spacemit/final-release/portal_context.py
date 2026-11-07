@@ -14,11 +14,30 @@ import tempfile
 import zipfile
 
 LINK = re.compile(r'\[([^\]]+)\]\(([^\s)]+)\)')
+# 提交页单个压缩包的上限。打包脚本与门禁脚本读取该值。
+MAX_UPLOAD_BYTES = 500 * 1000 * 1000
 # 已记录的历史归档为 2,680,764,089 字节，上传包保留其外附散列收据。
 HISTORICAL_ARCHIVE = Path('project/lab/integrated-20261013/release/k1-unified-20261013-rc1.tar.gz')
 HISTORICAL_REPORT = Path('project/spacemit/reports/2026-10-13-unified-release-candidate.md')
-CONTEXT_DIRS = ('docs', 'reports', 'project', 'tools/tcm')
-CONTEXT_FILES = ('README.md', 'SUBMISSION-CHECKLIST.md')
+# 成果包自身的文档目录整目录复制。历史快照 project/ 只按文档引用补文件。
+CONTEXT_DIRS = ('docs', 'reports', 'tools/tcm')
+# 每个槽位都带清单、入口页与成果包清单文件。
+CONTEXT_FILES = ('README.md', 'SUBMISSION-CHECKLIST.md', 'manifest.json')
+# 引用检查与上下文补齐的文档入口。
+ENTRY_FILES = ('README.md', 'SUBMISSION-CHECKLIST.md')
+# 被引用目录的复制上限。超过上限时只建目录，其中被直接引用的文件仍单独复制。
+DIRECTORY_LIMIT = {'bytes': 4000000, 'files': 50}
+# 引用检查的入口。copy_references 与 check_context 使用同一列表。
+def followed(relative):
+    """原始记录与快照目录只保留被直接引用的文件，不继续展开链接。"""
+    return not {'raw', 'snapshots'} & set(relative.parts)
+
+
+def entry_points(root):
+    return ([root / name for name in ENTRY_FILES]
+            + sorted((root / 'docs').glob('*.md'))
+            + sorted((root / 'reports').glob('*.md'))
+            + [root / 'model-materials/README.md', root / 'model-materials/tools/README.md'])
 WRITING_SOURCE = 'https://github.com/MoyaMryia/Project-Mozart/blob/main/docs/WRITING.md'
 UPLOAD_GUIDE = Path('project/spacemit/final-release/submission/PORTAL-UPLOAD.md')
 UPLOAD_SOURCE = 'https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/final-release/submission/PORTAL-UPLOAD.md'
@@ -44,7 +63,7 @@ def prepare_source(package):
 
     path.write_text(LINK.sub(receipt_link, text), encoding='utf-8')
     for page in (package / 'project').rglob('*.md'):
-        if page == package / UPLOAD_GUIDE or {'raw', 'snapshots'} & set(page.relative_to(package).parts):
+        if page == package / UPLOAD_GUIDE or not followed(page.relative_to(package)):
             continue
         original = page.read_text(encoding='utf-8')
         rewritten = original.replace('(../../../Project-Mozart/docs/WRITING.md)',
@@ -64,7 +83,7 @@ def prepare_source(package):
 
 
 def copy_context(package, destination):
-    """复制派生文档、源码上下文与收据，跳过已记录的大归档。"""
+    """复制包内文档，再按链接补齐被引用的历史文件。"""
     def ignored(directory, names):
         return [name for name in names
                 if Path(directory) / name == package / HISTORICAL_ARCHIVE]
@@ -74,6 +93,60 @@ def copy_context(package, destination):
                         symlinks=True, dirs_exist_ok=True, ignore=ignored)
     for name in CONTEXT_FILES:
         shutil.copy2(package / name, destination / name)
+    return copy_references(package, destination)
+
+
+def copy_references(package, destination):
+    """只复制文档链接可达的文件。没有被引用的历史记录不进入压缩包。"""
+    destination = destination.resolve()
+    queue = entry_points(destination)
+    seen, seen_dirs = set(), set()
+    copied, copied_bytes, pruned = 0, 0, []
+    while queue:
+        path = queue.pop()
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        for _, target in LINK.findall(path.read_text(encoding='utf-8')):
+            if not local(target):
+                continue
+            resolved = (path.parent / target.partition('#')[0]).resolve()
+            if not resolved.is_relative_to(destination):
+                raise SystemExit(f'上下文链接越界：{path.relative_to(destination)} -> {target}')
+            source = package / resolved.relative_to(destination)
+            if resolved in seen_dirs:
+                continue
+            if resolved.is_dir() or source.is_dir():
+                seen_dirs.add(resolved)
+                resolved.mkdir(parents=True, exist_ok=True)
+                members = [item for item in source.rglob('*')
+                           if item.is_file() and not item.is_symlink()]
+                total = sum(item.stat().st_size for item in members)
+                if len(members) > DIRECTORY_LIMIT['files'] or total > DIRECTORY_LIMIT['bytes']:
+                    pruned.append(str(resolved.relative_to(destination)))
+                    continue
+                for item in members:
+                    relative = item.relative_to(source)
+                    (resolved / relative).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(item, resolved / relative)
+                    copied += 1
+                    copied_bytes += item.stat().st_size
+                    if item.suffix == '.md' and followed(item.relative_to(package)):
+                        queue.append(resolved / relative)
+                continue
+            if not resolved.exists():
+                if source.is_symlink():
+                    raise SystemExit(f'上下文引用不得使用符号链接：{resolved.relative_to(destination)}')
+                if not source.is_file():
+                    continue
+                resolved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, resolved, follow_symlinks=False)
+                copied += 1
+                copied_bytes += resolved.stat().st_size
+            if resolved.suffix == '.md' and followed(resolved.relative_to(destination)):
+                queue.append(resolved)
+    return {'referenced_files': copied, 'referenced_bytes': copied_bytes,
+            'pruned_directories': sorted(pruned)}
 
 
 def check_manifest_reports(package):
@@ -90,10 +163,10 @@ def check_context(package):
     """从交付入口逐层检查文档链接，不改写原始记录。"""
     if (package / 'manifest.json').exists():
         check_manifest_reports(package)
-    queue = [package / name for name in CONTEXT_FILES]
-    queue += list((package / 'docs').glob('*.md'))
-    queue += list((package / 'reports').glob('*.md'))
-    queue += [package / 'model-materials/README.md', package / 'model-materials/tools/README.md']
+    for name in ENTRY_FILES:
+        if not (package / name).is_file():
+            raise SystemExit('成果包缺少入口文档：' + name)
+    queue = entry_points(package)
     seen = set()
     links = 0
     for path in queue:
@@ -108,7 +181,7 @@ def check_context(package):
                 raise SystemExit(f'上传包文档链接失效：{path.relative_to(package)} -> {target}')
             links += 1
             relative = resolved.relative_to(package)
-            if resolved.is_file() and resolved.suffix == '.md' and not {'raw', 'snapshots'} & set(relative.parts):
+            if resolved.is_file() and resolved.suffix == '.md' and followed(relative):
                 queue.append(resolved)
     return {'documents': len(seen), 'links': links}
 
@@ -186,9 +259,9 @@ def main():
         parser.error('必须提供 --package 与 --destination')
     source = args.package.resolve()
     destination = args.destination.resolve()
-    copy_context(source, destination)
+    copied = copy_context(source, destination)
     result = check_context(destination)
-    print(json.dumps({'directory': str(destination), **result}, ensure_ascii=False))
+    print(json.dumps({'directory': str(destination), **copied, **result}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

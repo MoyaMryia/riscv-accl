@@ -1,6 +1,6 @@
 # Qwen3.5 inference on the SpaceMiT K1
 
-**Performance evidence cutoff: October 16, 2026, Asia/Singapore. Later acceptance update: November 6, 2026**
+**Performance evidence cutoff: October 16, 2026, Asia/Singapore. Later acceptance update: November 7, 2026**
 
 ## Abstract
 

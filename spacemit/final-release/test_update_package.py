@@ -53,6 +53,8 @@ class ManifestTests(unittest.TestCase):
             (root / 'source.txt').write_bytes(b'hello')
             (root / 'SHA256SUMS').write_text('previous list')
             (root / 'evidence/report-refresh-receipt.json').write_text('{}')
+            (root / 'portal-upload').mkdir()
+            (root / 'portal-upload/code-and-scripts.zip').write_bytes(b'archive')
             self.assertEqual(package_tools.write_sums(root), 2)
             self.assertEqual((root / 'SHA256SUMS').read_text().splitlines(), [
                 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  reports/SHA256SUMS',

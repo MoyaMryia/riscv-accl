@@ -63,8 +63,8 @@ Time reductions and throughput increases use different formulas.
 | 4B | 32768 | 78.93% | +374.52% | +158.34% |
 
 All observed final TTFT and decode throughput values improve within these matched shapes.
-Two samples per arm do not establish a population confidence interval.
-One 32k pair per model does not establish repeat stability.
+The interval uses two samples per arm. Task: measure 30 samples.
+Repeat stability uses one 32k pair per model. Task: measure three pairs.
 The [independent record](raw/k1-ultralong-20261016-r1/verification-v2.json) preserves each sample, minima, maxima, identities, and complete configuration.
 
 ## Memory and completion limits
@@ -109,3 +109,10 @@ python3 verify-ultralong.py \
 The portable replay passes against the archive's retained layout.
 The original production archive remains `k1-final-20261013-r3.tar.gz`.
 Its SHA-256 remains `d2adc88afcb3996047b6e925d40b0bcc0054a449f9616238f698eee1c092855a`.
+
+## Scope
+
+Configuration: MUSE-Pi-Pro, K1/X60, nominal 16 GB RAM, version `k1-final-20261013-r3`, 4 threads, batch 32, F16 K/V cache, one slot, capacity 20480 and 36864.
+Samples: 16384 inputs use two pairs per model; 32768 inputs use one pair per model.
+Output is fixed to 65 tokens for every request.
+Default capacity remains 12288; this supplement only extends capacity.
