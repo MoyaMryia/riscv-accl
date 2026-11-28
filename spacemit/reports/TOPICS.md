@@ -74,6 +74,8 @@
 | [2026-10-31-memory-bandwidth-results.md](2026-10-31-memory-bandwidth-results.md) | 单簇与跨簇读取、STREAM 读写吞吐和单颗内存解释 |
 | [2026-10-31-inference-placement-results.md](2026-10-31-inference-placement-results.md) | 推理核心分配、固定工作线程与 DDR 计数核查 |
 | [2026-11-06-long-state-results.md](2026-11-06-long-state-results.md) | 长状态召回与分块续写：两模型 8192／16384 |
+| [2026-11-28-r1-results.md](2026-11-28-r1-results.md) | r1 预填充、4B 长状态与数值验收：2048／8192／16384 |
+| [2026-11-27-wide-fa-tail-prefix-reuse-results.md](2026-11-27-wide-fa-tail-prefix-reuse-results.md) | 4B 8192 前缀复用分叉修复：宽 RVV 尾块门限调整与 256 词元一致复测 |
 | [2026-11-07-ablation-results.md](2026-11-07-ablation-results.md) | 逐项关闭已采用路径：宽 RVV、route 3、B1-r2、C1 |
 | [2026-11-07-long-prefill-profile-results.md](2026-11-07-long-prefill-profile-results.md) | 8k／16k 预填充热点：注意力、IME 与同步份额 |
 | [2026-11-06-official-load-results.md](2026-11-06-official-load-results.md) | 官方检查点产物在 K1 上加载与短回答 |

@@ -1,0 +1,22 @@
+--- /home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/source/ggml/src/ggml-cpu/spacemit/ime.cpp	2026-10-14 06:17:26.175050702 +0800
++++ /tmp/k1-wide-fa-tail-20261127/src/ime.cpp	2026-11-27 19:33:08.347938515 +0800
+@@ -1270,7 +1270,7 @@
+             return !env || (env[0] == '1' && env[1] == '\0');
+         }();
+         const bool wide_tile = enable_wide_tile && !params->use_ref &&
+-                               DK == 256 && DV == 256 && neq1 >= 16;
++                               DK == 256 && DV == 256 && neq1 >= 2;
+         const bool supported_shape = (DK > 0 && DK <= 128 && DV > 0 && DV <= 128) || wide_tile;
+         // The wide tiled dot helper below loops over all 64 KV cells on VLEN=256.
+         // Keep the original VLEN=1024 condition for the unmodified kernels.
+--- /home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-final-default-20261013-r1/final-r3/source/ggml/src/ggml-cpu/spacemit/rvv_kernels.cpp	2026-10-14 06:17:26.099048519 +0800
++++ /tmp/k1-wide-fa-tail-20261127/src/rvv_kernels.cpp	2026-11-27 19:33:08.351938590 +0800
+@@ -1674,7 +1674,7 @@
+     const bool eligible = rows && !params->use_ref && __riscv_vlenb() == 32 &&
+         dst->src[0]->type == GGML_TYPE_F32 && dst->src[1]->type == GGML_TYPE_F16 &&
+         dst->src[2]->type == GGML_TYPE_F16 && dst->src[1]->ne[0] == 256 &&
+-        dst->src[2]->ne[0] == 256 && dst->src[0]->ne[1] >= 16;
++        dst->src[2]->ne[0] == 256 && dst->src[0]->ne[1] >= 2;
+     if (eligible) {
+         static std::atomic<bool> logged { false };
+         if (!logged.exchange(true)) {

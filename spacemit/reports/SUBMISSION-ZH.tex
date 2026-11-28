@@ -676,6 +676,39 @@ r3 上按相对质量门槛和分类速度门槛重新测试 MTP。
   倍（\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-07-ablation-results.md}{报告}）。
 \end{itemize}
 
+\section{10. 2026-11-28 版本更新}
+
+自 2026-11-28 起，交付版本为 \nolinkurl{k1-final-20261128-r1}。
+本版本只改两处：宽 RVV 注意力尾块门限由 \nolinkurl{neq1 >= 16} 改为
+\nolinkurl{neq1 >= 2}；分组 GQA 宽 RVV 预填充默认开启。
+第 5 节与 5.1 节的冻结测量仍指 r3，用于保留 2026-10 的对照。
+
+同口径预填充：两臂使用相同提示词、\nolinkurl{-b 64 -ub 32}、
+\nolinkurl{n_predict 64}、F16 键值缓存、温度 0、种子 42。
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+模型 & 输入 & r3，s & r1，s & 变化 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2B & 2048 & 80.46 & 78.90 & $-1.9\%$ \\
+4B & 2048 & 208.60 & 201.82 & $-3.3\%$ \\
+2B & 8192 & 405.21 & 371.86 & $-8.2\%$ \\
+4B & 8192 & 1078.23 & 985.84 & $-8.6\%$ \\
+2B & 16384 & 1034.9 & 905.7 & $-12.5\%$ \\
+4B & 16384 & 2975.7 & 2335.0 & $-21.5\%$ \\
+\end{longtable}
+
+4B 长状态：8192 与 16384 的单次与分块续写各生成 256 个词元，逐位一致，均召回访问码
+739261。 请求墙钟 8192 由 1138.5 s 降到 708.2 s，减少 37.8\%；16384 由
+2582.9 s 降到 1616.8 s，减少 37.4\%。 提交版在 8192 第 157 词元分叉的问题不再出现。
+
+数值与状态：route 104、attention 95、ssm 432、gdn 158 项转储与 RC1
+逐字节一致；默认状态 64 条全词表记录逐位相等。 详见
+\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-28-r1-results.md}{版本结果}。
+
 \hypertarget{ux9002ux7528ux8303ux56f4}{%
 \section{适用范围}\label{ux9002ux7528ux8303ux56f4}}
 

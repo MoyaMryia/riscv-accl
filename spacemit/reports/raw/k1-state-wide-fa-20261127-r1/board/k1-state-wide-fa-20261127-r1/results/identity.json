@@ -1,0 +1,54 @@
+{
+  "inputs": {
+    "batch_root": "/home/moyamryia/Projects/riscv-accl-bench-2026-09-27/k1-state-wide-fa-20261127-r1",
+    "llama_server_sha256": "f254f174919c0a97ef34366f116705f6d22574cab4c2bfc39928c0d315b5bfbd",
+    "patched_libggml_cpu_sha256": "86314df2900cc0707529548ec4cc9567b32df79df867955ae6b739ac5dcf56e7",
+    "patch_sha256": "b06a14f7394dba39a4ac64af3d77bdc21e804426179818043d5b6212cc2460fe",
+    "model": {
+      "path": "/home/moyamryia/Projects/spacemit-llama/models/Qwen3.5-4B-MTP-Q4_0-embQ4_0-dv64k.gguf",
+      "sha256": "0adf6cce5df53921606033c39a13fae2054543b78af0e7ff98860e86f078ac0f"
+    },
+    "tools": {
+      "harness.py": "fd7de86d112a185651741db0dfaf02ec7a02e63a13cd4533ba7e30d9cf6cece4",
+      "lifecycle.py": "db8c3dcfacab9eb472d011a98b6a416070085f1ea46edf754dbcdd67d615df35",
+      "run_4b_8192.py": "3c99bded8df4459db5cad64519a8ac55ed5e5be74a4db272b9840e32c82e59e7",
+      "server.py": "2a3ad67e2d0e765909d9263f8c3ae9cbc6f9d248096ef8c29d580131667b0c85"
+    },
+    "plan": [
+      {
+        "kind": "single",
+        "model": "4B",
+        "input_tokens": 8192,
+        "context": 12288,
+        "retries": 0,
+        "deadline_s": 14400
+      },
+      {
+        "kind": "chunked",
+        "model": "4B",
+        "input_tokens": 8192,
+        "context": 12288,
+        "retries": 0,
+        "deadline_s": 14400
+      }
+    ],
+    "context": 12288,
+    "code": "739261",
+    "answer_tokens": 256
+  },
+  "hardware": {
+    "uname": "Linux moyamryia-spacemitk1xmusepiproboard 6.6.63 #2.2.9.2 SMP PREEMPT Tue Jan 27 21:48:13 UTC 2026 riscv64 riscv64 riscv64 GNU/Linux\n",
+    "meminfo": "MemTotal:       16282584 kB\nMemFree:        12672484 kB\nMemAvailable:   15749580 kB\nBuffers:          103888 kB\nCached:          3136144 kB\nSwapCached:            0 kB\nActive:          3082700 kB\nInactive:         279876 kB\nActive(anon):     124600 kB\nInactive(anon):        0 kB\nActive(file):    2958100 kB\nInactive(file):   279876 kB\nUnevictable:           0 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:                 8 kB\nWriteback:             0 kB\nAnonPages:        122376 kB\nMapped:           123320 kB\nShmem:              2056 kB\nKReclaimable:      68332 kB\nSlab:             125552 kB\nSReclaimable:      68332 kB\nSUnreclaim:        57220 kB\nKernelStack:        5120 kB\nPageTables:         5080 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8141292 kB\nCommitted_AS:    1091112 kB\nVmallocTotal:   67108864 kB\nVmallocUsed:       36784 kB\nVmallocChunk:          0 kB\nPercpu:             3424 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nCmaTotal:         393216 kB\nCmaFree:          381760 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n",
+    "uid": 1000,
+    "frequency": {
+      "/sys/devices/system/cpu/cpu7/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu5/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu1/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu6/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu4/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu2/cpufreq/scaling_cur_freq": "1600000\n",
+      "/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq": "1600000\n"
+    }
+  }
+}
