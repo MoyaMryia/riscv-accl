@@ -920,6 +920,45 @@ section 5.1 keep the frozen performance numbers.
   (\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-07-ablation-results.md}{report}).
 \end{itemize}
 
+\section{10. 2026-11-28 update}
+
+The delivered version is \nolinkurl{k1-final-20261128-r1} from 2026-11-28.
+This version changes two items. The wide RVV attention threshold changes
+from \nolinkurl{neq1 >= 16} to \nolinkurl{neq1 >= 2}. Grouped GQA wide RVV
+prefill is enabled by default. Sections 5 and 5.1 keep the frozen October
+measurements on r3.
+
+The prefill comparison uses the same prompt, \nolinkurl{-b 64 -ub 32},
+\nolinkurl{n_predict 64}, F16 K/V cache, temperature 0, and seed 42.
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+Model & Input & r3, s & r1, s & Change \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2B & 2048 & 80.46 & 78.90 & $-1.9\%$ \\
+4B & 2048 & 208.60 & 201.82 & $-3.3\%$ \\
+2B & 8192 & 405.21 & 371.86 & $-8.2\%$ \\
+4B & 8192 & 1078.23 & 985.84 & $-8.6\%$ \\
+2B & 16384 & 1034.9 & 905.7 & $-12.5\%$ \\
+4B & 16384 & 2975.7 & 2335.0 & $-21.5\%$ \\
+\end{longtable}
+
+The 4B long-state check covers 8192 and 16384 inputs. The single pass and
+the chunked continuation each produce 256 tokens. The tokens match, and both
+passes recall access code 739261. The 8192 request time falls from 1138.5 s
+to 708.2 s, a reduction of 37.8\%. The 16384 request time falls from 2582.9 s
+to 1616.8 s, a reduction of 37.4\%. The token-157 divergence of the r3 build
+no longer occurs.
+
+The numeric dumps for route (104), attention (95), ssm (432), and gdn (158)
+match RC1 byte for byte. The default-state check compares 64
+full-vocabulary records and reports a maximum absolute difference of 0. The
+\href{https://github.com/MoyaMryia/riscv-accl/blob/main/spacemit/reports/2026-11-28-r1-results.md}{version results}
+give the detailed records.
+
 \hypertarget{scope}{%
 \section{Scope}\label{scope}}
 
@@ -935,11 +974,9 @@ effects. The tested board has 16 GB of RAM.
 \begin{itemize}
 \tightlist
 \item
-  Pending: token equality between the 4B chunked continuation and the
-  single pass at 8192 inputs. Blocker: the two runs diverge at token
-  157, and the first 156 tokens match. Release condition: fix
-  reuse-state restore for hybrid models in the framework, or recompute
-  the affected state after reuse and repeat the shape.
+  Resolved in \nolinkurl{k1-final-20261128-r1}: the 4B 8192 and 16384
+  chunked continuations match the single passes for all 256 output
+  tokens (section 10).
 \item
   Pending: a revision-level mapping from the delivered GGUFs to the
   official checkpoints. Blocker: the Unsloth release states

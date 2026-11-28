@@ -342,6 +342,30 @@ Section 5 and section 5.1 keep the frozen performance numbers.
 - Dependency access: both vendor runtime libraries come from the `spacemit-com/spine-runtime` releases, and the archive and member SHA-256 values are compared ([runtime dependencies](../final-release/DEPENDENCIES.md)).
 - Per-path contribution: each adopted path is disabled alone on the same r3 binary. Disabling wide RVV raises request time by 2.03x to 2.67x; disabling route 3, C1, and B1-r2 adds 7.5%-8.3%, 4.4%-5.7%, and 2.6%-2.7%; disabling B1-r2 drops decode throughput to 0.60x-0.70x ([report](2026-11-07-ablation-results.md)).
 
+## 10. 2026-11-28 update
+
+The delivered version is `k1-final-20261128-r1` from 2026-11-28.
+This version changes two items. The wide RVV attention threshold changes from `neq1 >= 16` to `neq1 >= 2`. Grouped GQA wide RVV prefill is enabled by default.
+Sections 5 and 5.1 keep the frozen October measurements on r3.
+
+The prefill comparison uses the same prompt, `-b 64 -ub 32`, `n_predict 64`, F16 K/V cache, temperature 0, and seed 42.
+
+| Model | Input | r3, s | r1, s | Change |
+| --- | ---: | ---: | ---: | ---: |
+| 2B | 2048 | 80.46 | 78.90 | -1.9% |
+| 4B | 2048 | 208.60 | 201.82 | -3.3% |
+| 2B | 8192 | 405.21 | 371.86 | -8.2% |
+| 4B | 8192 | 1078.23 | 985.84 | -8.6% |
+| 2B | 16384 | 1034.9 | 905.7 | -12.5% |
+| 4B | 16384 | 2975.7 | 2335.0 | -21.5% |
+
+The 4B long-state check covers 8192 and 16384 inputs. The single pass and the chunked continuation each produce 256 tokens. The tokens match, and both passes recall access code 739261.
+The 8192 request time falls from 1138.5 s to 708.2 s, a reduction of 37.8%. The 16384 request time falls from 2582.9 s to 1616.8 s, a reduction of 37.4%.
+The token-157 divergence of the r3 build no longer occurs.
+
+The numeric dumps for route (104), attention (95), ssm (432), and gdn (158) match RC1 byte for byte. The default-state check compares 64 full-vocabulary records and reports a maximum absolute difference of 0.
+The [version results](2026-11-28-r1-results.md) give the detailed records.
+
 ## Scope
 
 Configuration: MUSE-Pi-Pro, K1/X60, nominal 16 GB RAM, version `k1-final-20261013-r3`, 4 threads, batch 32, F16 K/V, one slot.
@@ -351,7 +375,7 @@ The default is the balanced choice of the frozen search space.
 The overall comparison aggregates the adopted paths; section 9 gives per-path effects.
 The tested board has 16 GB of RAM.
 
-- Pending: token equality between the 4B chunked continuation and the single pass at 8192 inputs. Blocker: the two runs diverge at token 157, and the first 156 tokens match. Release condition: fix reuse-state restore for hybrid models in the framework, or recompute the affected state after reuse and repeat the shape.
+- Resolved in `k1-final-20261128-r1`: the 4B 8192 and 16384 chunked continuations match the single passes for all 256 output tokens (section 10).
 - Pending: a revision-level mapping from the delivered GGUFs to the official checkpoints. Blocker: the Unsloth release states `base_model: Qwen/Qwen3.5-2B` (4B likewise) in its metadata but gives no official commit id. Release condition: obtain that commit id, or rebuild the delivered path from the official revision with the same scripts and compare tensors.
 Peak memory is measured on the 16 GB board: peak RSS is 2471, 2569, and 2767 MiB for 2B at 8192, 16384, and 32768 inputs, and 5342, 5601, and 6118 MiB for 4B; the lowest available memory over all requests is 11.1 GiB.
 An 8 GB device is not a contest requirement (`Requirements.md` line 10), and this release reports no result for that capacity.
